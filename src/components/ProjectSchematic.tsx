@@ -81,27 +81,39 @@ const ProjectCard = memo(function ProjectCard({ project, index }: ProjectCardPro
                         </>
                     ) : (
                         <>
-                            {/* Wireframe mockup for projects without image */}
-                            <div className="absolute inset-4 border-2 border-dashed border-border-color rounded-lg group-hover:border-neon-blue/20 transition-colors">
-                                <div className="absolute top-4 left-4 right-4 h-3 bg-white/5 rounded group-hover:bg-neon-blue/10 transition-colors" />
-                                <div className="absolute top-10 left-4 w-1/3 h-2 bg-white/5 rounded" />
-                                <div className="absolute top-14 left-4 right-4 h-16 bg-white/5 rounded" />
-                                <div className="absolute bottom-4 left-4 flex gap-2">
-                                    <div className="w-16 h-6 bg-white/5 rounded" />
-                                    <div className="w-16 h-6 bg-white/5 rounded" />
+                            {/* High-Tech Terminal Schematic Mockup */}
+                            <div className="absolute inset-4 bg-carbon/40 backdrop-blur-xs border border-border-color rounded-xl p-4 flex flex-col justify-between font-mono text-[10px] text-text-secondary overflow-hidden group-hover:border-neon-blue/30 transition-all duration-500">
+                                {/* Top status bar */}
+                                <div className="flex justify-between items-center border-b border-border-color pb-2">
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="w-1.5 h-1.5 bg-neon-green rounded-full animate-pulse" />
+                                        <span className="text-neon-blue text-[9px] font-semibold tracking-wider">SECURE_SYNC</span>
+                                    </div>
+                                    <span className="text-text-muted text-[8px]">REPO_LINKED</span>
+                                </div>
+                                
+                                {/* Inner console logs */}
+                                <div className="my-2 space-y-1 text-left flex-1 flex flex-col justify-center">
+                                    <p className="text-text-muted font-normal text-[9px] leading-tight">
+                                        <span className="text-neon-purple">&gt;</span> compile: <span className="text-neon-green font-semibold">Optimal</span>
+                                    </p>
+                                    <p className="text-text-muted font-normal text-[9px] leading-tight">
+                                        <span className="text-neon-blue">&gt;</span> mcp_trans: <span className="text-neon-blue font-semibold">Active</span>
+                                    </p>
+                                    <p className="text-text-muted font-normal text-[9px] leading-tight">
+                                        <span className="text-neon-blue">&gt;</span> ai_agent: <span className="text-signal-amber font-semibold">prompt_eng</span>
+                                    </p>
+                                    <p className="text-text-muted font-normal text-[9px] leading-tight">
+                                        <span className="text-text-muted">&gt;</span> struct: <span className="text-neon-blue font-semibold">modular_dry</span>
+                                    </p>
+                                </div>
+
+                                {/* Bottom metrics */}
+                                <div className="flex justify-between border-t border-border-color pt-2 text-[8px] text-text-muted">
+                                    <span>HOST: LOCALHOST</span>
+                                    <span>RAG: INSTANCED</span>
                                 </div>
                             </div>
-
-                            {/* Project icon for no-image projects */}
-                            <motion.div
-                                initial={{ scale: 0.8, opacity: 0.5 }}
-                                whileInView={{ scale: 1, opacity: 1 }}
-                                className="absolute inset-0 flex items-center justify-center"
-                            >
-                                <div className="p-6 bg-surface/50 backdrop-blur-sm rounded-2xl border border-border-color group-hover:border-neon-blue/30 group-hover:scale-110 transition-all duration-500">
-                                    <Layers className="w-10 h-10 text-text-secondary group-hover:text-neon-blue transition-colors" />
-                                </div>
-                            </motion.div>
                         </>
                     )}
 
@@ -154,7 +166,7 @@ const ProjectCard = memo(function ProjectCard({ project, index }: ProjectCardPro
                                 <span>{getText(ui.labels.viewRepo, language)}</span>
                             </a>
                         )}
-                        {project.liveUrl && (
+                        {project.liveUrl && project.liveUrl !== '#' && (
                             <a
                                 href={project.liveUrl}
                                 target="_blank"

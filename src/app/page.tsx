@@ -26,10 +26,6 @@ const ContactModule = dynamic(() => import('@/components/ContactModule'), {
   loading: () => <SectionLoader />,
 });
 
-const DesignPortfolio = dynamic(() => import('@/components/DesignPortfolio'), {
-  loading: () => <SectionLoader />,
-});
-
 // Simple loading component
 function SectionLoader() {
   return (
@@ -59,9 +55,6 @@ export default function Home() {
 
         {/* Impact Metrics Section */}
         <ImpactVisualizer />
-
-        {/* Design Portfolio Section */}
-        <DesignPortfolio />
 
         {/* Projects Section */}
         <ProjectSchematic />
