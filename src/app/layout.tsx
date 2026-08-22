@@ -29,23 +29,33 @@ const cairo = Cairo({
 
 // Metadata
 export const metadata: Metadata = {
-  title: 'Abdelrahman Abuzaid | Impact Lab',
-  description: 'Front-End Developer & Community Leader - Engineering solutions for human problems. Portfolio showcasing web development projects and volunteer impact.',
-  keywords: ['Abdelrahman Abuzaid', 'Front-End Developer', 'Web Developer', 'Jordan', 'Portfolio', 'Volunteer', 'Community Leader'],
+  metadataBase: new URL('https://abdelrahman-abuzaid-protofolio.vercel.app'),
+  title: 'Abdelrahman Abuzaid | IT Technical Support',
+  description: 'IT Technical Support Specialist, Software Engineering student, and AI-assisted software builder in Amman, Jordan.',
+  keywords: ['Abdelrahman Abuzaid', 'IT Technical Support', 'Help Desk', 'Technical Support', 'Software Engineering Student', 'Jordan', 'Portfolio'],
   authors: [{ name: 'Abdelrahman Abuzaid' }],
   creator: 'Abdelrahman Abuzaid',
   openGraph: {
     type: 'website',
     locale: 'en_US',
     alternateLocale: 'ar_JO',
-    title: 'Abdelrahman Abuzaid | Impact Lab',
-    description: 'Front-End Developer & Community Leader - Engineering solutions for human problems.',
-    siteName: 'Impact Lab',
+    title: 'Abdelrahman Abuzaid | IT Technical Support',
+    description: 'IT Technical Support Specialist, Software Engineering student, and AI-assisted software builder.',
+    siteName: 'Abdelrahman Abuzaid Portfolio',
+    images: [
+      {
+        url: '/og.png',
+        width: 1536,
+        height: 1024,
+        alt: 'Abdelrahman Abuzaid, IT Technical Support Specialist',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Abdelrahman Abuzaid | Impact Lab',
-    description: 'Front-End Developer & Community Leader',
+    title: 'Abdelrahman Abuzaid | IT Technical Support',
+    description: 'IT Technical Support Specialist and Software Engineering student',
+    images: ['/og.png'],
   },
   robots: {
     index: true,

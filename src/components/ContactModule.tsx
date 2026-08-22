@@ -8,10 +8,10 @@
 
 import { useState, useRef, memo, FormEvent } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { Send, Mail, MapPin, Calendar, Languages, Github, Linkedin, Instagram, Facebook, Phone, CheckCircle, AlertCircle } from 'lucide-react';
+import { Send, Mail, MapPin, Calendar, Languages, Github, Linkedin, Phone, CheckCircle, AlertCircle, FileText } from 'lucide-react';
 import clsx from 'clsx';
 import { useLanguage } from '@/context/LanguageContext';
-import { common, languages as languagesData, ui, getText, formatDate } from '@/lib/content';
+import { common, languages as languagesData, ui, getText } from '@/lib/content';
 
 // Input field component
 interface InputFieldProps {
@@ -203,8 +203,8 @@ function ContactModule() {
                 </h2>
                 <p className="text-text-secondary max-w-2xl mx-auto">
                     {language === 'ar'
-                        ? 'متحمس للفرص الجديدة والتعاون في مشاريع ذات أثر'
-                        : 'Excited about new opportunities and impactful collaborations'
+                        ? 'متاح لفرص الدوام الجزئي في الدعم الفني وخدمة العملاء إلى جانب الدراسة.'
+                        : 'Open to part-time IT support and customer support opportunities alongside my studies.'
                     }
                 </p>
             </motion.div>
@@ -322,8 +322,8 @@ function ContactModule() {
                         />
                         <InfoCard
                             icon={<Calendar className="w-4 h-4" />}
-                            label={language === 'ar' ? 'تاريخ الميلاد' : 'Date of Birth'}
-                            value={formatDate(common.dob, language)}
+                            label={language === 'ar' ? 'التوفر' : 'Availability'}
+                            value={language === 'ar' ? 'دوام جزئي' : 'Part-time'}
                             delay={0.2}
                         />
                         <InfoCard
@@ -371,7 +371,7 @@ function ContactModule() {
                         {/* Contact buttons */}
                         <div className="space-y-3">
                             <a
-                                href="mailto:abdelrahmanabuzaid311@gmail.com"
+                                href={`mailto:${common.email}`}
                                 className="flex items-center gap-3 p-3 bg-surface/50 border border-border-color rounded-xl hover:border-neon-blue hover:bg-neon-blue/10 transition-all group w-full"
                             >
                                 <div className="p-2 bg-red-500/20 rounded-lg flex-shrink-0">
@@ -379,12 +379,12 @@ function ContactModule() {
                                 </div>
                                 <div className="text-sm min-w-0 flex-1">
                                     <div className="text-text-muted text-xs">{language === 'ar' ? 'البريد' : 'Email'}</div>
-                                    <div className="text-text-primary group-hover:text-neon-blue transition-colors truncate text-xs">abdelrahmanabuzaid311@gmail.com</div>
+                                    <div className="text-text-primary group-hover:text-neon-blue transition-colors truncate text-xs">{common.email}</div>
                                 </div>
                             </a>
 
                             <a
-                                href="tel:+962790796457"
+                                href={`tel:${common.phone.replaceAll(' ', '')}`}
                                 className="flex items-center gap-3 p-3 bg-surface/50 border border-border-color rounded-xl hover:border-neon-green hover:bg-neon-green/10 transition-all group w-full"
                             >
                                 <div className="p-2 bg-neon-green/20 rounded-lg flex-shrink-0">
@@ -392,7 +392,7 @@ function ContactModule() {
                                 </div>
                                 <div className="text-sm min-w-0 flex-1">
                                     <div className="text-text-muted text-xs">{language === 'ar' ? 'الهاتف' : 'Phone'}</div>
-                                    <div className="text-text-primary group-hover:text-neon-green transition-colors" dir="ltr">+962 790796457</div>
+                                    <div className="text-text-primary group-hover:text-neon-green transition-colors" dir="ltr">{common.phone}</div>
                                 </div>
                             </a>
                         </div>
@@ -400,27 +400,27 @@ function ContactModule() {
                         {/* Social media icons */}
                         <div className="flex gap-3 pt-2">
                             <SocialLink
-                                icon={<Instagram className="w-5 h-5" />}
-                                label="Instagram"
-                                href="https://www.instagram.com/a.abuzaid06"
+                                icon={<Github className="w-5 h-5" />}
+                                label="GitHub"
+                                href={common.githubUrl}
                                 delay={0.7}
-                            />
-                            <SocialLink
-                                icon={<Facebook className="w-5 h-5" />}
-                                label="Facebook"
-                                href="https://www.facebook.com/share/17zBpKDhmW/"
-                                delay={0.8}
                             />
                             <SocialLink
                                 icon={<Linkedin className="w-5 h-5" />}
                                 label="LinkedIn"
-                                href="https://www.linkedin.com/in/%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86-%D8%A7%D8%A8%D9%88%D8%B2%D9%8A%D8%AF-9a93a33a1"
+                                href={common.linkedInUrl}
+                                delay={0.8}
+                            />
+                            <SocialLink
+                                icon={<FileText className="w-5 h-5" />}
+                                label="Download CV"
+                                href={common.cvUrl}
                                 delay={0.9}
                             />
                             <SocialLink
                                 icon={<Mail className="w-5 h-5" />}
                                 label="Email"
-                                href="mailto:abdelrahmanabuzaid311@gmail.com"
+                                href={`mailto:${common.email}`}
                                 delay={1.0}
                             />
                         </div>

@@ -166,7 +166,7 @@ function HeroTerminal() {
                         <div className="w-3 h-3 rounded-full bg-red-500/80" />
                         <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
                         <div className="w-3 h-3 rounded-full bg-green-500/80" />
-                        <span className="font-mono text-xs text-text-muted ml-2">impact_lab.terminal</span>
+                        <span className="font-mono text-xs text-text-muted ml-2">abdelrahman.portfolio</span>
                     </div>
 
                     {/* Boot lines */}
@@ -304,28 +304,23 @@ function HeroTerminal() {
                                 transition={{ delay: 0.5 }}
                             >
                                 <StatBadge
-                                    label={language === 'ar' ? 'المعدل' : 'GPA'}
-                                    value={`${common.gpa} (${getText(common.gpaLabel, language)})`}
+                                    label={language === 'ar' ? 'الدور' : 'Role'}
+                                    value={language === 'ar' ? 'دعم فني' : 'IT Support'}
                                     delay={0.6}
                                 />
                                 <StatBadge
-                                    label={language === 'ar' ? 'الساعات' : 'Credits'}
-                                    value={`${common.completedCredits}`}
+                                    label={language === 'ar' ? 'الدراسة' : 'Study'}
+                                    value={language === 'ar' ? 'هندسة برمجيات' : 'Software Engineering'}
                                     delay={0.7}
                                 />
                                 <StatBadge
-                                    label={language === 'ar' ? 'تطوع' : 'Volunteer'}
-                                    value={`${common.volunteerHours}+ hrs`}
+                                    label={language === 'ar' ? 'المشاريع' : 'Projects'}
+                                    value={language === 'ar' ? 'بمساعدة AI' : 'AI-assisted'}
                                     delay={0.8}
                                 />
                                 <StatBadge
-                                    label={language === 'ar' ? 'أدوات AI' : 'AI Tools'}
-                                    value={`5+`}
-                                    delay={0.85}
-                                />
-                                <StatBadge
-                                    label={language === 'ar' ? 'تصاميم' : 'Designs'}
-                                    value={`20+`}
+                                    label={language === 'ar' ? 'التوفر' : 'Availability'}
+                                    value={language === 'ar' ? 'دوام جزئي' : 'Part-time'}
                                     delay={0.9}
                                 />
                             </motion.div>

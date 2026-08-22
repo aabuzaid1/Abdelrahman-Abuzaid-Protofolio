@@ -95,23 +95,23 @@ const ProjectCard = memo(function ProjectCard({ project, index }: ProjectCardPro
                                 {/* Inner console logs */}
                                 <div className="my-2 space-y-1 text-left flex-1 flex flex-col justify-center">
                                     <p className="text-text-muted font-normal text-[9px] leading-tight">
-                                        <span className="text-neon-purple">&gt;</span> compile: <span className="text-neon-green font-semibold">Optimal</span>
+                                        <span className="text-neon-purple">&gt;</span> scope: <span className="text-neon-green font-semibold">reviewed</span>
                                     </p>
                                     <p className="text-text-muted font-normal text-[9px] leading-tight">
-                                        <span className="text-neon-blue">&gt;</span> mcp_trans: <span className="text-neon-blue font-semibold">Active</span>
+                                        <span className="text-neon-blue">&gt;</span> build: <span className="text-neon-blue font-semibold">ai_assisted</span>
                                     </p>
                                     <p className="text-text-muted font-normal text-[9px] leading-tight">
-                                        <span className="text-neon-blue">&gt;</span> ai_agent: <span className="text-signal-amber font-semibold">prompt_eng</span>
+                                        <span className="text-neon-blue">&gt;</span> testing: <span className="text-signal-amber font-semibold">iterative</span>
                                     </p>
                                     <p className="text-text-muted font-normal text-[9px] leading-tight">
-                                        <span className="text-text-muted">&gt;</span> struct: <span className="text-neon-blue font-semibold">modular_dry</span>
+                                        <span className="text-text-muted">&gt;</span> source: <span className="text-neon-blue font-semibold">documented</span>
                                     </p>
                                 </div>
 
                                 {/* Bottom metrics */}
                                 <div className="flex justify-between border-t border-border-color pt-2 text-[8px] text-text-muted">
-                                    <span>HOST: LOCALHOST</span>
-                                    <span>RAG: INSTANCED</span>
+                                    <span>STATUS: PORTFOLIO</span>
+                                    <span>PROJECT: SELECTED</span>
                                 </div>
                             </div>
                         </>
@@ -213,12 +213,12 @@ function ProjectSchematic() {
                     {'<'} {language === 'ar' ? 'المشاريع' : 'Deployments'} {'/>'}
                 </span>
                 <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-                    {language === 'ar' ? 'المشاريع المنفذة' : 'Live Deployments'}
+                    {language === 'ar' ? 'مشاريع مختارة' : 'Selected projects'}
                 </h2>
                 <p className="text-text-secondary max-w-2xl mx-auto">
                     {language === 'ar'
-                        ? 'مشاريع ويب تم تصميمها وتطويرها لتلبية احتياجات حقيقية'
-                        : 'Web projects designed and developed to meet real-world needs'
+                        ? 'مشاريع مختارة تم بناؤها أو تخصيصها عبر سير عمل بمساعدة الذكاء الاصطناعي'
+                        : 'Selected projects built or customized through AI-assisted workflows'
                     }
                 </p>
             </motion.div>
@@ -233,7 +233,7 @@ function ProjectSchematic() {
                 <div className="flex items-center gap-4 pb-4 border-b border-border-color">
                     <Code2 className="w-5 h-5 text-neon-blue" />
                     <span className="font-mono text-sm text-text-muted">
-                        {language === 'ar' ? 'مخططات المشاريع' : 'PROJECT_SCHEMATICS'}
+                        {language === 'ar' ? 'ملخص المشاريع' : 'PROJECT_SUMMARY'}
                     </span>
                     <div className="flex-1 h-px bg-gradient-to-r from-neon-blue/50 to-transparent" />
                     <span className="font-mono text-xs text-text-muted">

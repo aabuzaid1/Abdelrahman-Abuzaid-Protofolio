@@ -286,97 +286,72 @@ function ImpactVisualizer() {
                     {'<'} {getText(ui.metrics.impactStart, language)} {'/>'}
                 </span>
                 <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-                    {language === 'ar' ? 'مؤشرات الأثر' : 'Impact Metrics'}
+                    {language === 'ar' ? 'الخبرة والعمل المجتمعي' : 'Experience and community work'}
                 </h2>
                 <p className="text-text-secondary max-w-2xl mx-auto">
                     {language === 'ar'
-                        ? 'قياس الأثر المجتمعي من خلال العمل التطوعي المستمر'
-                        : 'Measuring community impact through continuous volunteer work'
+                        ? 'خبرة دعم فني حالية إلى جانب برامج شبابية وفعاليات مجتمعية سابقة.'
+                        : 'Current IT support work alongside previous youth-program and event experience.'
                     }
                 </p>
             </motion.div>
 
-            {/* Main visualization area */}
+            {/* Current profile summary */}
             <div className="flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-20 mb-16">
-                {/* Circular meter with floating badges */}
-                <div className="relative">
-                    <CircularMeter
-                        value={common.volunteerHours}
-                        max={300}
-                        label={getText(ui.metrics.volunteerHours, language)}
-                        sublabel={`${common.volunteeringStart}–${language === 'ar' ? 'الآن' : 'Present'}`}
-                    />
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    className="max-w-md bg-gradient-to-br from-neon-blue/10 to-neon-purple/10 border border-neon-blue/20 rounded-2xl p-6 md:p-8"
+                >
+                    <div className="flex items-start gap-4">
+                        <div className="p-3 bg-neon-blue/15 rounded-xl text-neon-blue">
+                            <Clock className="w-7 h-7" />
+                        </div>
+                        <div>
+                            <h3 className="text-xl md:text-2xl font-bold mb-2">
+                                {getText(common.roleShort, language)}
+                            </h3>
+                            <p className="text-text-secondary">
+                                {language === 'ar'
+                                    ? 'أعمل حاليًا في الدعم الفني في مؤسسة رواد التنمية، وأبحث عن فرص دوام جزئي في الدعم الفني أو خدمة العملاء إلى جانب الدراسة.'
+                                    : 'I currently work in IT technical support at Ruwwad Al-Tanmeya and am open to part-time IT support or customer support roles alongside my studies.'
+                                }
+                            </p>
+                        </div>
+                    </div>
+                </motion.div>
 
-                    {/* Floating badges */}
-                    <FloatingBadge
-                        icon={<Trophy className="w-4 h-4" />}
-                        label={language === 'ar' ? 'جائزة 2025' : 'Award 2025'}
-                        delay={1.5}
-                        position={{ x: '-20%', y: '10%' }}
-                    />
-                    <FloatingBadge
-                        icon={<GraduationCap className="w-4 h-4" />}
-                        label={language === 'ar' ? 'منحة' : 'Scholarship'}
-                        delay={1.8}
-                        position={{ x: '85%', y: '20%' }}
-                    />
-                </div>
-
-                {/* Metrics grid */}
+                {/* Focus areas */}
                 <div className="grid grid-cols-2 gap-4 max-w-md">
                     <MetricCard
                         icon={<Clock className="w-5 h-5" />}
-                        label={getText(ui.metrics.volunteerHours, language)}
-                        value={common.volunteerHours}
-                        suffix="+"
+                        label={language === 'ar' ? 'الدور الحالي' : 'Current role'}
+                        value={language === 'ar' ? 'دعم فني' : 'IT Support'}
                         delay={0.2}
                     />
                     <MetricCard
                         icon={<Globe2 className="w-5 h-5" />}
-                        label={getText(ui.metrics.websites, language)}
-                        value={2}
+                        label={language === 'ar' ? 'العملاء' : 'Support audience'}
+                        value={language === 'ar' ? 'موظفون' : 'Employees'}
                         delay={0.3}
                     />
                     <MetricCard
-                        icon={<Award className="w-5 h-5" />}
-                        label={getText(ui.metrics.gpa, language)}
-                        value={`${common.gpa}`}
+                        icon={<GraduationCap className="w-5 h-5" />}
+                        label={language === 'ar' ? 'التعليم' : 'Education'}
+                        value={language === 'ar' ? 'هندسة برمجيات' : 'Software Engineering'}
                         delay={0.4}
                     />
                     <MetricCard
                         icon={<Heart className="w-5 h-5" />}
-                        label={language === 'ar' ? 'ساعات معتمدة' : 'Credits'}
-                        value={common.completedCredits}
+                        label={language === 'ar' ? 'تركيز المشاريع' : 'Project focus'}
+                        value={language === 'ar' ? 'بمساعدة AI' : 'AI-assisted'}
                         delay={0.5}
                     />
                 </div>
             </div>
 
-            {/* Award spotlight */}
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="max-w-3xl mx-auto mb-16"
-            >
-                <div className="bg-gradient-to-r from-signal-amber/10 to-neon-purple/10 border border-signal-amber/20 rounded-2xl p-6 md:p-8">
-                    <div className="flex flex-col md:flex-row items-center gap-6">
-                        <div className="p-4 bg-signal-amber/20 rounded-xl">
-                            <Trophy className="w-10 h-10 text-signal-amber" />
-                        </div>
-                        <div className="text-center md:text-start">
-                            <h3 className="text-xl md:text-2xl font-bold text-signal-amber mb-2">
-                                {getText(common.award, language)}
-                            </h3>
-                            <p className="text-text-secondary">
-                                {getText(common.scholarship, language)}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </motion.div>
-
-            {/* Volunteer roles */}
+            {/* Experience cards */}
             <div className="max-w-4xl mx-auto">
                 <motion.h3
                     initial={{ opacity: 0 }}
@@ -384,7 +359,7 @@ function ImpactVisualizer() {
                     viewport={{ once: true }}
                     className="text-xl md:text-2xl font-semibold text-center mb-8"
                 >
-                    {language === 'ar' ? 'مسار التطوع' : 'Volunteer Journey'}
+                    {language === 'ar' ? 'الخبرة ذات الصلة' : 'Relevant experience'}
                 </motion.h3>
 
                 <div className="grid md:grid-cols-2 gap-6">
