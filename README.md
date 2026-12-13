@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Abdelrahman Abuzaid — Personal Portfolio
 
-## Getting Started
+Bilingual (`EN` / `AR`, `LTR` / `RTL`) portfolio for **Abdelrahman Abuzaid** (`@a.abuzaid06`) — Software Engineering student (ASU, 2028), part-time IT Technical Support Specialist at Ruwwad Al-Tanmeya, Web3 & Digital Sovereignty systems builder (`Fed3`), AI-assisted full-stack engineer, and programmatic motion creator (`Nawah Studio`).
 
-First, run the development server:
+## Tech Stack
+- **Framework:** Next.js 16 (App Router) · React 19 · TypeScript
+- **Styling:** Tailwind CSS v4 (Velvet Crimson tokens: `#14090E`, `#240E17`, `#3B0D1D`, `#F5B749`, `#FAF6F0`)
+- **Typography:** `Bodoni Moda` (EN display), `IBM Plex Sans` (EN text), `IBM Plex Sans Arabic` (AR)
+- **Motion:** Framer Motion + Lenis smooth scroll. Each section has its own motion idea:
+  - Hero: one load sequence (portrait curtain, words rising from a mask), then recedes as the next section slides over it
+  - What I do: pinned scene, verb slot-swap + self-drawing line illustrations (`OfferArt.tsx`)
+  - How I work: vertical scroll drives a horizontal track; background shifts plum → velvet
+  - Work: stacking cards that settle back and dim
+  - Motion: three reel columns travelling against each other
+  - Experience: gold thread fills the timeline, numbers count in
+  - Beliefs: words brighten as you read; tool belt reacts to scroll speed
+  - Contact: gold footer revealed under the page like a curtain
+- **Copy:** plain-language narrative in `src/lib/story.ts`; detailed case-study data in `src/lib/content.ts`
+
+## Run Locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Verify
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run lint
+npm run build
+```

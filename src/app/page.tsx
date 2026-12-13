@@ -1,70 +1,36 @@
-// FILE: app/page.tsx
-// ============================================
-// Main Page - Composes all sections
-// Digital Impact Lab Portfolio
-// ============================================
-
-import dynamic from 'next/dynamic';
-import BackgroundGrid from '@/components/BackgroundGrid';
-import SystemHUD from '@/components/SystemHUD';
-import HeroTerminal from '@/components/HeroTerminal';
-
-// Dynamic imports for code splitting
-const ImpactVisualizer = dynamic(() => import('@/components/ImpactVisualizer'), {
-  loading: () => <SectionLoader />,
-});
-
-const ProjectSchematic = dynamic(() => import('@/components/ProjectSchematic'), {
-  loading: () => <SectionLoader />,
-});
-
-const ProtocolsMethodology = dynamic(() => import('@/components/ProtocolsMethodology'), {
-  loading: () => <SectionLoader />,
-});
-
-const ContactModule = dynamic(() => import('@/components/ContactModule'), {
-  loading: () => <SectionLoader />,
-});
-
-// Simple loading component
-function SectionLoader() {
-  return (
-    <div className="min-h-[50vh] flex items-center justify-center">
-      <div className="flex items-center gap-3">
-        <div className="w-2 h-2 bg-neon-blue rounded-full animate-pulse" />
-        <div className="w-2 h-2 bg-neon-blue rounded-full animate-pulse delay-100" />
-        <div className="w-2 h-2 bg-neon-blue rounded-full animate-pulse delay-200" />
-      </div>
-    </div>
-  );
-}
+import Nav from '@/components/Nav';
+import Hero from '@/components/Hero';
+import Offers from '@/components/Offers';
+import Method from '@/components/Method';
+import Work from '@/components/Work';
+import Reels from '@/components/Reels';
+import Journey from '@/components/Journey';
+import Beliefs from '@/components/Beliefs';
+import Contact from '@/components/Contact';
+import SideRail from '@/components/SideRail';
+import SmoothScroll from '@/components/motion/SmoothScroll';
+import { CursorLabel } from '@/components/motion/primitives';
 
 export default function Home() {
   return (
     <>
-      {/* Background layer */}
-      <BackgroundGrid />
-
-      {/* Navigation HUD */}
-      <SystemHUD />
-
-      {/* Main content */}
-      <main className="relative z-10 main-content">
-        {/* Hero Section */}
-        <HeroTerminal />
-
-        {/* Impact Metrics Section */}
-        <ImpactVisualizer />
-
-        {/* Projects Section */}
-        <ProjectSchematic />
-
-        {/* Methodology Section */}
-        <ProtocolsMethodology />
-
-        {/* Contact Section */}
-        <ContactModule />
+      <SmoothScroll />
+      <CursorLabel />
+      <Nav />
+      <SideRail />
+      {/* Everything above the footer sits on its own layer so the footer can be revealed beneath it */}
+      <main className="relative z-10 bg-plum">
+        <div className="relative">
+          <Hero />
+          <Offers />
+        </div>
+        <Method />
+        <Work />
+        <Reels />
+        <Journey />
+        <Beliefs />
       </main>
+      <Contact />
     </>
   );
 }
