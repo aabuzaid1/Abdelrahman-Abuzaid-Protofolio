@@ -29,7 +29,7 @@ const plexArabic = IBM_Plex_Sans_Arabic({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://abdelrahman-abuzaid-portfolio.vercel.app'),
-  title: 'Abdelrahman Abuzaid — I find the real problem, then build what fixes it',
+  title: 'Abdelrahman Abuzaid · Software Engineer',
   description:
     'Software engineering student in Amman. IT support at Ruwwad Al-Tanmeya, websites and apps for real organizations, automation with AI, and motion videos that explain tech.',
   keywords: [
@@ -79,9 +79,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${bodoni.variable} ${plex.variable} ${plexArabic.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-      </head>
       <body className="grain">
         <LanguageProvider>{children}</LanguageProvider>
       </body>
