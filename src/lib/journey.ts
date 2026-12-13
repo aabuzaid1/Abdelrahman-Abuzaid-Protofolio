@@ -245,7 +245,7 @@ export const timeline: TimelineEntry[] = [
     id: 'studio',
     start: '2026-11-23',
     end: null,
-    title: { en: 'Nawah Studio', ar: 'استوديو نواة' },
+    title: { en: 'My content studio', ar: 'استوديو المحتوى الخاص بي' },
     context: { en: 'My own local workspace', ar: 'مساحة عملي المحلية' },
     body: {
       en: 'One workspace on my machine that makes reels, posts, presentations, documents, print and software for several pages and projects, each step written down so it can be repeated.',

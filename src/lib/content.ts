@@ -164,8 +164,8 @@ export const pillars = [
       ar: 'الموشن جرافيك والمونتاج بالكود',
     } as BilingualText,
     detail: {
-      en: 'Code-driven 1080×1920 reels via Remotion, WhisperX forced alignment, custom SFX layering, and -14 LUFS audio mastering at Nawah Studio.',
-      ar: 'إنتاج ريلز وفيديوهات تقنية بالكود عبر Remotion وWhisperX وهندسة صوتية احترافية (-14 LUFS) ضمن استوديو نواة وصفحة @a.abuzaid06.',
+      en: 'Code-driven 1080×1920 reels via Remotion, WhisperX forced alignment, custom SFX layering, and -14 LUFS audio mastering in my own content studio.',
+      ar: 'إنتاج ريلز وفيديوهات تقنية بالكود عبر Remotion وWhisperX وهندسة صوتية احترافية (-14 LUFS) ضمن استوديو المحتوى الخاص بي وصفحة @a.abuzaid06.',
     } as BilingualText,
   },
 ];
@@ -252,12 +252,12 @@ export const projects: ProjectCaseStudy[] = [
     liveUrl: 'https://fed3.ngo',
   },
   {
-    id: 'nawah-studio',
+    id: 'content-studio',
     code: 'SYS.02 / CREATIVE ENGINE',
     category: 'fullstack-ai',
     title: {
-      en: 'Nawah Studio — Programmatic Video & Brand Engine',
-      ar: 'استوديو نواة — محرك الموشن جرافيك والريلز بالكود',
+      en: 'Content Studio — Programmatic Video & Brand Engine',
+      ar: 'استوديو المحتوى — محرك الموشن جرافيك والريلز بالكود',
     },
     subtitle: {
       en: 'Shared Remotion 1080×1920 engine, WhisperX alignment & multi-brand isolation',
@@ -1023,7 +1023,7 @@ export const uiText = {
       ar: 'من بنية السيادة الرقمية وتجارب WebGL ثلاثية الأبعاد، إلى وكلاء الذكاء الاصطناعي والمنصات المتكاملة. اضغط على أي مشروع لعرض دراسة الحالة كاملة.',
     },
     labTitle: { en: 'Protocol & Engineering Lab', ar: 'مختبر التجارب والأنظمة' },
-    motionEyebrow: { en: '02 / MOTION GRAPHICS & MONTAGE · NAWAH STUDIO', ar: '02 / الموشن جرافيك والمونتاج · استوديو نواة' },
+    motionEyebrow: { en: '02 / MOTION GRAPHICS & MONTAGE · CONTENT STUDIO', ar: '02 / الموشن جرافيك والمونتاج · استوديو المحتوى' },
     motionTitle: { en: 'Engineering stories frame by frame', ar: 'هندسة الموشن والمونتاج فريم بفريم بالكود' },
     motionDesc: {
       en: 'Every reel across @a.abuzaid06 and @fed3.ngo runs on a reproducible TypeScript + Remotion + WhisperX pipeline—combining tight Jordanian tech voiceovers, custom SFX, and code-animated visuals.',

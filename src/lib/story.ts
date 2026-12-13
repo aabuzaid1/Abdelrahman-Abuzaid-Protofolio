@@ -444,7 +444,7 @@ export const workStories: Record<string, WorkStory> = {
 
 /* The engineering card that replaces a single project in the stack */
 export const engineering = {
-  status: { en: 'Nawah Studio, my own workspace', ar: 'استوديو نواة، مساحة عملي الخاصة' } as T,
+  status: { en: 'My own content studio', ar: 'استوديو المحتوى الخاص بي' } as T,
   title: { en: 'One local studio, engineered like a team', ar: 'استوديو محلي واحد، بهندسة فريق كامل' } as T,
   problem: {
     en: 'Websites, apps, reels, posts, presentations, documents and print, all made in one workspace on my machine.',
@@ -606,6 +606,7 @@ export const navCopy = {
     { id: 'work', label: { en: 'Work', ar: 'الأعمال' } },
     { id: 'motion', label: { en: 'Motion', ar: 'الموشن' } },
     { id: 'journey', label: { en: 'Experience', ar: 'الخبرة' } },
+    { id: 'recognition', label: { en: 'Certificates', ar: 'الشهادات' } },
     { id: 'contact', label: { en: 'Contact', ar: 'تواصل' } },
   ] as { id: string; label: T }[],
 };
