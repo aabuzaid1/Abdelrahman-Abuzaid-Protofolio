@@ -46,6 +46,10 @@ export default function Badge() {
     let seg = 0;
     let pts: P[] = [];
     let raf = 0;
+    let cardW = el.offsetWidth;
+    // The simulation sleeps once the badge is at rest or off screen, and wakes on touch or resize
+    let visible = true;
+    let still = 0;
     let drag: { id: number; ox: number; oy: number; x: number; y: number } | null = null;
     let tilt = 0;
     let angle = 0;
@@ -55,6 +59,7 @@ export default function Badge() {
     const layout = (drop: boolean) => {
       w = root.clientWidth;
       h = root.clientHeight;
+      cardW = el.offsetWidth;
       const cardH = el.offsetHeight;
       const length = Math.max(120, h - cardH - Math.min(110, h * 0.12) + 30);
       seg = length / SEGMENTS;
@@ -118,7 +123,8 @@ export default function Badge() {
       angle += (target - angle) * 0.35;
       const vx = last.x - last.px;
       tilt += (Math.max(-38, Math.min(38, vx * 3.2)) - tilt) * 0.15;
-      el.style.transform = `translate3d(${last.x - el.offsetWidth / 2}px, ${last.y - 6}px, 0) rotate(${angle}deg) rotateY(${tilt}deg)`;
+      el.style.transform = `translate3d(${last.x - cardW / 2}px, ${last.y - 6}px, 0) rotate(${angle}deg) rotateY(${tilt}deg)`;
+      return Math.abs(target - angle) + Math.abs(tilt);
 
       // Smooth strap through the points (quadratic midpoints)
       let d = `M ${pts[0].x} ${pts[0].y}`;
@@ -133,10 +139,28 @@ export default function Badge() {
       svg.current?.setAttribute('viewBox', `0 0 ${w} ${h}`);
     };
 
+    const motionLeft = () => {
+      let m = 0;
+      for (let i = 1; i < pts.length; i++) {
+        const p = pts[i];
+        m = Math.max(m, Math.abs(p.x - p.px), Math.abs(p.y - p.py));
+      }
+      return m;
+    };
+
     const tick = () => {
+      raf = 0;
       step();
-      draw();
+      const settle = draw();
+      // Rest for ~half a second with no visible movement: stop until something wakes it
+      still = !drag && motionLeft() < 0.02 && settle < 0.02 ? still + 1 : 0;
+      if (still > 30 || !visible || document.hidden) return;
       raf = requestAnimationFrame(tick);
+    };
+
+    const wake = () => {
+      still = 0;
+      if (!raf && !reduce && visible && !document.hidden) raf = requestAnimationFrame(tick);
     };
 
     layout(!reduce);
@@ -146,6 +170,13 @@ export default function Badge() {
     } else {
       raf = requestAnimationFrame(tick);
     }
+
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) wake();
+    });
+    io.observe(root);
+    document.addEventListener('visibilitychange', wake);
 
     const local = (e: PointerEvent) => {
       const r = root.getBoundingClientRect();
@@ -159,6 +190,7 @@ export default function Badge() {
       const p = local(e);
       const last = pts[pts.length - 1];
       drag = { id: e.pointerId, ox: p.x - last.x, oy: p.y - last.y, x: p.x, y: p.y };
+      wake();
       el.setPointerCapture(e.pointerId);
       el.dataset.dragging = 'true';
     };
@@ -184,6 +216,8 @@ export default function Badge() {
         if (reduce) {
           for (let i = 0; i < 200; i++) step();
           draw();
+        } else {
+          wake();
         }
       }
     });
@@ -192,6 +226,8 @@ export default function Badge() {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      io.disconnect();
+      document.removeEventListener('visibilitychange', wake);
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', up);

@@ -23,6 +23,8 @@ const plexArabic = IBM_Plex_Sans_Arabic({
   weight: ['300', '400', '500', '600'],
   variable: '--font-plex-arabic',
   display: 'swap',
+  // Only Arabic pages use it: fetch it when it is needed instead of preloading it for everyone
+  preload: false,
 });
 
 export const metadata: Metadata = {

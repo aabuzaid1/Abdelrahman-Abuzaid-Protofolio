@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-mot
 import { useLanguage } from '@/context/LanguageContext';
 import type { Language } from '@/lib/content';
 import type { MethodArtKind } from '@/lib/story';
-import { EASE } from './motion/primitives';
+import { EASE, OnScreenContext, useLoop, useOnScreen } from './motion/primitives';
 
 type L = { en: string; ar: string };
 const t = (v: L, lang: Language) => v[lang];
@@ -17,16 +17,19 @@ const t = (v: L, lang: Language) => v[lang];
 export default function MethodArt({ kind }: { kind: MethodArtKind }) {
   const ref = useRef<HTMLDivElement>(null);
   const seen = useInView(ref, { amount: 0.45, once: true });
+  const onScreen = useOnScreen(ref);
   const reduce = useReducedMotion();
   const play = Boolean(seen || reduce);
   const { language } = useLanguage();
 
   return (
     <div ref={ref} className="relative h-full w-full overflow-hidden rounded-[6px] border border-rule bg-plum/70 p-[clamp(1.1rem,2vw,1.75rem)]">
-      {kind === 'listen' && <Listen play={play} lang={language} />}
-      {kind === 'map' && <PlatformMap play={play} lang={language} />}
-      {kind === 'ship' && <Versions play={play} lang={language} />}
-      {kind === 'handover' && <Handover play={play} lang={language} />}
+      <OnScreenContext.Provider value={onScreen}>
+        {kind === 'listen' && <Listen play={play} lang={language} />}
+        {kind === 'map' && <PlatformMap play={play} lang={language} />}
+        {kind === 'ship' && <Versions play={play} lang={language} />}
+        {kind === 'handover' && <Handover play={play} lang={language} />}
+      </OnScreenContext.Provider>
     </div>
   );
 }
@@ -77,6 +80,7 @@ function Listen({ play, lang }: { play: boolean; lang: Language }) {
 
 /** A phone showing endless terms; a tap lands on "I agree" before anyone could read them. */
 function TermsPhone({ play, lang }: { play: boolean; lang: Language }) {
+  const loop = useLoop(play);
   const lines = [92, 78, 85, 60, 88, 72, 90, 66, 84, 70, 93, 58, 81, 76, 89, 64, 86, 74, 91, 62, 83, 77, 88, 69];
   return (
     <PhoneFrame play={play} lang={lang}>
@@ -86,7 +90,7 @@ function TermsPhone({ play, lang }: { play: boolean; lang: Language }) {
         <div className="relative mt-[8%] h-[58%] overflow-hidden">
           <motion.div
             className="space-y-[5px]"
-            animate={play ? { y: ['0%', '-55%'] } : undefined}
+            animate={loop ? { y: ['0%', '-55%'] } : undefined}
             transition={{ duration: 2.2, ease: 'easeIn', repeat: Infinity, repeatDelay: 1.6, delay: 1 }}
           >
             {lines.concat(lines).map((w, i) => (
@@ -98,7 +102,7 @@ function TermsPhone({ play, lang }: { play: boolean; lang: Language }) {
         <div className="absolute inset-x-[8%] bottom-[6%]">
           <motion.div
             className="relative rounded-full bg-gold py-[6px] text-center text-[10px] font-semibold text-plum"
-            animate={play ? { scale: [1, 1, 0.9, 1] } : undefined}
+            animate={loop ? { scale: [1, 1, 0.9, 1] } : undefined}
             transition={{ duration: 3.8, times: [0, 0.82, 0.88, 1], repeat: Infinity, delay: 1 }}
           >
             {t({ en: 'I agree', ar: 'أوافق' }, lang)}
@@ -107,7 +111,7 @@ function TermsPhone({ play, lang }: { play: boolean; lang: Language }) {
           <motion.span
             className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-rose"
             initial={{ opacity: 0, scale: 0.3 }}
-            animate={play ? { opacity: [0, 0, 1, 0], scale: [0.3, 0.3, 0.8, 1.9] } : undefined}
+            animate={loop ? { opacity: [0, 0, 1, 0], scale: [0.3, 0.3, 0.8, 1.9] } : undefined}
             transition={{ duration: 3.8, times: [0, 0.82, 0.88, 1], repeat: Infinity, delay: 1 }}
           />
         </div>
@@ -190,12 +194,13 @@ function PhoneFrame({ play, lang, children, className = '' }: { play: boolean; l
 /** Steps through 0..n-1 on a timer once the plate is in view. Holds still under reduced motion. */
 function useStep(n: number, ms: number, play: boolean, still = 0) {
   const reduce = useReducedMotion();
+  const run = useLoop(play);
   const [i, setI] = useState(0);
   useEffect(() => {
-    if (!play || reduce) return;
+    if (!run || reduce) return;
     const id = window.setInterval(() => setI((v) => (v + 1) % n), ms);
     return () => window.clearInterval(id);
-  }, [play, reduce, n, ms]);
+  }, [run, reduce, n, ms]);
   return reduce ? still : i;
 }
 

@@ -1,7 +1,9 @@
 'use client';
 
+import { useRef } from 'react';
 import Image from 'next/image';
 import type { Language } from '@/lib/content';
+import { useOnScreen } from './motion/primitives';
 
 type Tile = { src: string; ratio: string; kind: { en: string; ar: string } };
 
@@ -45,8 +47,11 @@ const SKILLS = [
  * directions forever, with the tools running along the bottom.
  */
 export default function StudioWall({ language }: { language: Language }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(ref, '0px');
+  const playState = onScreen ? 'running' : 'paused';
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[#1b1517]" aria-hidden="true">
+    <div ref={ref} className="absolute inset-0 overflow-hidden bg-[#1b1517]" aria-hidden="true">
       <div className="absolute inset-0 grid grid-cols-3 gap-3 px-3 [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_80%,transparent)]" dir="ltr">
         {STUDIO_TILES.map((col, c) => (
           <div key={c} className="relative overflow-hidden">
@@ -55,6 +60,7 @@ export default function StudioWall({ language }: { language: Language }) {
               style={{
                 animation: `wall-y ${46 + c * 9}s linear infinite`,
                 animationDirection: c === 1 ? 'reverse' : 'normal',
+                animationPlayState: playState,
               }}
             >
               {[...col, ...col].map((tile, i) => (
@@ -62,7 +68,7 @@ export default function StudioWall({ language }: { language: Language }) {
                   <div className="relative w-full" style={{ aspectRatio: tile.ratio }}>
                     <Image src={tile.src} alt="" fill sizes="(max-width: 768px) 33vw, 20vw" className="object-cover object-top" />
                   </div>
-                  <figcaption className="absolute start-2 top-2 rounded-full bg-plum/85 px-2 py-0.5 text-[10px] text-ivory backdrop-blur-sm" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+                  <figcaption className="absolute start-2 top-2 rounded-full bg-plum/90 px-2 py-0.5 text-[10px] text-ivory" dir={language === 'ar' ? 'rtl' : 'ltr'}>
                     {tile.kind[language]}
                   </figcaption>
                 </figure>
@@ -73,8 +79,8 @@ export default function StudioWall({ language }: { language: Language }) {
       </div>
 
       {/* The tools, running along the bottom */}
-      <div className="absolute inset-x-0 bottom-0 border-t border-rule bg-plum/90 py-2.5 backdrop-blur-md" dir="ltr">
-        <div className="flex w-max gap-6 whitespace-nowrap text-[12px] text-ink-2" style={{ animation: 'marquee 38s linear infinite' }}>
+      <div className="absolute inset-x-0 bottom-0 border-t border-rule bg-plum/95 py-2.5" dir="ltr">
+        <div className="flex w-max gap-6 whitespace-nowrap text-[12px] text-ink-2" style={{ animation: 'marquee 38s linear infinite', animationPlayState: playState }}>
           {[...SKILLS, ...SKILLS].map((s, i) => (
             <span key={i} className="flex items-center gap-6">
               {s}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ElementType } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ElementType } from 'react';
 import {
   animate,
   AnimatePresence,
@@ -15,6 +15,43 @@ import {
 } from 'framer-motion';
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
+
+/**
+ * True while the element is on screen (or close to it) and the tab is visible.
+ * Endless loops and timers use it to rest while nobody can see them.
+ */
+export function useOnScreen(ref: React.RefObject<Element | null>, margin = '120px') {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let inView = false;
+    const sync = () => setOn(inView && !document.hidden);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        inView = e.isIntersecting;
+        sync();
+      },
+      { rootMargin: margin },
+    );
+    io.observe(el);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [ref, margin]);
+  return on;
+}
+
+/** Shared by an illustration with its parts: whether its endless loops may run right now. */
+export const OnScreenContext = createContext(true);
+
+/** An endless loop runs only once its scene has started and while it can be seen. */
+export function useLoop(play: boolean) {
+  const onScreen = useContext(OnScreenContext);
+  return play && onScreen;
+}
 
 /**
  * Words rise out of a mask. Used for headings only, so the effect stays rare.
@@ -207,6 +244,23 @@ export function Magnetic({ children, strength = 0.28 }: { children: React.ReactN
 /** Small helper to map a progress value into a range only between a and b. */
 export function useRange(p: MotionValue<number>, a: number, b: number, from = 0, to = 1) {
   return useTransform(p, [a, b], [from, to], { clamp: true });
+}
+
+/**
+ * Which layout is live: true on md and up, false below, null before hydration.
+ * Sections that keep a desktop and a mobile version mount only the live one once
+ * the page has hydrated, so the hidden copy stops animating in the background.
+ */
+export function useIsDesktop(): boolean | null {
+  return useSyncExternalStore<boolean | null>(
+    (cb) => {
+      const mq = window.matchMedia('(min-width: 768px)');
+      mq.addEventListener('change', cb);
+      return () => mq.removeEventListener('change', cb);
+    },
+    () => window.matchMedia('(min-width: 768px)').matches,
+    () => null,
+  );
 }
 
 export function useMediaQuery(query: string) {

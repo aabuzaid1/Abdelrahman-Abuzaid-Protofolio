@@ -9,7 +9,7 @@ import { scrollToY } from './motion/SmoothScroll';
 import { getText } from '@/lib/content';
 import { offers, offersIntro } from '@/lib/story';
 import OfferArt from './OfferArt';
-import { EASE, MaskWords } from './motion/primitives';
+import { EASE, MaskWords, useIsDesktop } from './motion/primitives';
 
 type OfferT = (typeof offers)[number];
 
@@ -24,6 +24,7 @@ export default function Offers() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const [active, setActive] = useState(0);
   const [dir, setDir] = useState(1);
+  const desk = useIsDesktop();
 
   useMotionValueEvent(scrollYProgress, 'change', (p) => {
     const i = Math.min(offers.length - 1, Math.max(0, Math.floor(p * offers.length * 0.999)));
@@ -50,6 +51,7 @@ export default function Offers() {
       className="relative z-10 rounded-t-[28px] bg-plum shadow-[0_-40px_80px_rgba(0,0,0,0.45)] md:h-[420vh]"
     >
       {/* Desktop: pinned scene */}
+      {desk !== false && (
       <div className="sticky top-0 hidden h-[100svh] overflow-hidden md:block">
         <div className="wrap flex h-full flex-col pt-24 pb-10 lg:pt-28">
           <div className="flex items-end justify-between gap-10">
@@ -111,8 +113,10 @@ export default function Offers() {
           </div>
         </div>
       </div>
+      )}
 
       {/* Mobile: the same story as a list, each drawing plays when it arrives */}
+      {desk !== true && (
       <div className="wrap py-24 md:hidden">
         <h2 className="display text-[2.25rem] text-ivory">{getText(offersIntro.title, language)}</h2>
         <p className="mt-3 text-ink-2">{getText(offersIntro.body, language)}</p>
@@ -122,6 +126,7 @@ export default function Offers() {
           ))}
         </ol>
       </div>
+      )}
     </section>
   );
 }

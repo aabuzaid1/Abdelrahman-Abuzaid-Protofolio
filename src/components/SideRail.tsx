@@ -127,9 +127,12 @@ export default function SideRail() {
   const update = useCallback(() => {
     frame.current = 0;
     if (!g) return;
+    // Read layout first, then write: reading after the writes below would force a second layout every frame
     const y = window.scrollY;
     const vh = window.innerHeight;
     const max = Math.max(1, document.documentElement.scrollHeight - vh);
+    const main = document.querySelector('main');
+    const mainBottom = main ? main.getBoundingClientRect().bottom : Infinity;
     const p = clamp(y / max);
 
     // How far each chapter has come in: 0 when its top meets the bottom edge, 1 when it reaches 45% height
@@ -182,8 +185,7 @@ export default function SideRail() {
     });
 
     // Once the page lifts off the gold footer behind the heading, the staff turns plum
-    const main = document.querySelector('main');
-    rootRef.current?.classList.toggle('on-gold', !!main && main.getBoundingClientRect().bottom < 150);
+    rootRef.current?.classList.toggle('on-gold', mainBottom < 150);
   }, [g, n, baseFont]);
 
   const schedule = useCallback(() => {

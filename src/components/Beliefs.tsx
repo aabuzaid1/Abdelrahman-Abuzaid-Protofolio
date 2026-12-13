@@ -15,6 +15,7 @@ import {
 import { useLanguage } from '@/context/LanguageContext';
 import { getText } from '@/lib/content';
 import { beliefs, tools } from '@/lib/story';
+import { useOnScreen } from './motion/primitives';
 
 /**
  * Motion: sentences are read into existence. Each word brightens
@@ -70,6 +71,8 @@ function Word({ p, range, children }: { p: MotionValue<number>; range: [number, 
 
 function Belt({ items, base }: { items: string[]; base: 1 | -1 }) {
   const reduce = useReducedMotion();
+  const box = useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(box, '0px');
   const x = useMotionValue(0);
   const { scrollY } = useScroll();
   const velocity = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 300 });
@@ -77,7 +80,7 @@ function Belt({ items, base }: { items: string[]; base: 1 | -1 }) {
   const dirRef = useRef<number>(base);
 
   useAnimationFrame((_, delta) => {
-    if (reduce) return;
+    if (reduce || !onScreen) return;
     const b = boost.get();
     if (b < -0.05) dirRef.current = -base;
     else if (b > 0.05) dirRef.current = base;
@@ -92,7 +95,7 @@ function Belt({ items, base }: { items: string[]; base: 1 | -1 }) {
   const row = [...items, ...items];
 
   return (
-    <div className="overflow-hidden whitespace-nowrap" aria-hidden="true">
+    <div ref={box} className="overflow-hidden whitespace-nowrap" aria-hidden="true">
       <motion.div style={{ x: tx }} className="inline-flex">
         {[0, 1].map((copy) => (
           <span key={copy} className="inline-flex">

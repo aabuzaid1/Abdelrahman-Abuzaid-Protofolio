@@ -115,7 +115,7 @@ export const common = {
     en: 'B.Sc. in Software Engineering — Expected 2028',
     ar: 'بكالوريوس هندسة البرمجيات — التخرّج المتوقع 2028',
   } as BilingualText,
-  email: 'abdelrahmanabuzaid311@gmail.com',
+  email: 'abdelrahman.abuzaid@protonmail.com',
   phone: '+962 790796457',
   githubUrl: 'https://github.com/aabuzaid1',
   linkedInUrl: 'https://www.linkedin.com/in/abdelrahman-abuzaid-9a93a33a1/',

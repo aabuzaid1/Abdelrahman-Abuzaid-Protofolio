@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useLanguage } from '@/context/LanguageContext';
 import type { Language } from '@/lib/content';
 import type { OfferKind } from '@/lib/story';
-import { EASE } from './motion/primitives';
+import { EASE, OnScreenContext, useLoop, useOnScreen } from './motion/primitives';
 
 type L = { en: string; ar: string };
 const t = (v: L, lang: Language) => v[lang];
@@ -38,6 +38,7 @@ const SIZE = 480;
 
 function Stage({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(ref);
   const [scale, setScale] = useState(1);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -51,21 +52,22 @@ function Stage({ children }: { children: React.ReactNode }) {
   return (
     <div ref={ref} className="relative h-full w-full" aria-hidden="true">
       <div className="absolute left-0 top-0 origin-top-left" style={{ width: SIZE, height: SIZE, transform: `scale(${scale})` }}>
-        {children}
+        <OnScreenContext.Provider value={onScreen}>{children}</OnScreenContext.Provider>
       </div>
     </div>
   );
 }
 
-/** Steps 0..n-1 on a timer while playing; holds `still` under reduced motion. */
+/** Steps 0..n-1 on a timer while playing and on screen; holds `still` under reduced motion. */
 function useStep(n: number, ms: number, play: boolean, still = 0) {
   const reduce = useReducedMotion();
+  const run = useLoop(play);
   const [i, setI] = useState(0);
   useEffect(() => {
-    if (!play || reduce) return;
+    if (!run || reduce) return;
     const id = window.setInterval(() => setI((v) => (v + 1) % n), ms);
     return () => window.clearInterval(id);
-  }, [play, reduce, n, ms]);
+  }, [run, reduce, n, ms]);
   return reduce ? still : i;
 }
 
@@ -448,6 +450,7 @@ function Typing({ text, delay, ms }: { text: string; delay: number; ms: number }
 }
 
 function Flow({ play, lang }: { play: boolean; lang: Language }) {
+  const loop = useLoop(play);
   const nodes: { icon: string; name: L; sub: L }[] = [
     { icon: I.form, name: { en: 'Form sent', ar: 'نموذج جديد' }, sub: { en: 'on the website', ar: 'من الموقع' } },
     { icon: I.sheet, name: { en: 'Saved to a sheet', ar: 'يُحفظ في جدول' }, sub: { en: 'one row per person', ar: 'سطر لكل شخص' } },
@@ -458,7 +461,7 @@ function Flow({ play, lang }: { play: boolean; lang: Language }) {
       <svg className="absolute inset-x-0 top-1/2 h-[2px] w-full -translate-y-1/2 overflow-visible" preserveAspectRatio="none" viewBox="0 0 468 2">
         <motion.line x1="70" y1="1" x2="398" y2="1" stroke="var(--gold)" strokeOpacity="0.5" strokeWidth="1.2" strokeDasharray="3 4" initial={{ pathLength: 0 }} animate={play ? { pathLength: 1 } : undefined} transition={{ duration: 1, delay: 0.9 }} />
       </svg>
-      {play && (
+      {loop && (
         <motion.span
           className="absolute top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-rose shadow-[0_0_0_4px_rgba(224,112,127,0.2)]"
           initial={{ left: lang === 'ar' ? 394 : 70, opacity: 0 }}
@@ -750,6 +753,7 @@ const LAPTOPS = [
 const SERVER = { x: 300, y: 262, w: 164, h: 116 };
 
 function Network({ play, lang }: { play: boolean; lang: Language }) {
+  const loop = useLoop(play);
   const paths = LAPTOPS.map(({ x, y }) => {
     const sx = x + 76;
     const sy = y + 22;
@@ -775,7 +779,7 @@ function Network({ play, lang }: { play: boolean; lang: Language }) {
           />
         ))}
       </svg>
-      {play &&
+      {loop &&
         paths.map((d, k) => (
           <motion.span
             key={`f-${k}`}

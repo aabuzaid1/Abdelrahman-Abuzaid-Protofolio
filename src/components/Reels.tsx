@@ -7,7 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { getText, motionReels, uiText, type Language, type MotionReel } from '@/lib/content';
 import { motionIntro } from '@/lib/story';
 import Sheet from './Sheet';
-import { MaskWords } from './motion/primitives';
+import { MaskWords, useIsDesktop } from './motion/primitives';
 
 /**
  * Motion: three columns of reel covers travel against each other as you scroll,
@@ -18,6 +18,7 @@ export default function Reels() {
   const ref = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<MotionReel | null>(null);
   const close = useCallback(() => setOpen(null), []);
+  const desk = useIsDesktop();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
 
   const cols = [0, 1, 2].map((c) => motionReels.filter((_, i) => i % 3 === c));
@@ -42,16 +43,18 @@ export default function Reels() {
         </div>
 
         {/* Desktop: counter-moving columns */}
-        <div className="hidden h-[150svh] overflow-hidden md:col-span-8 md:grid md:grid-cols-3 md:gap-5">
-          {cols.map((reels, c) => (
-            <Column key={c} c={c} p={scrollYProgress} reels={reels} language={language} label={label} onOpen={setOpen} />
-          ))}
-        </div>
+        {desk !== false && (
+          <div className="hidden h-[150svh] overflow-hidden md:col-span-8 md:grid md:grid-cols-3 md:gap-5">
+            {cols.map((reels, c) => (
+              <Column key={c} c={c} p={scrollYProgress} reels={reels} language={language} label={label} onOpen={setOpen} />
+            ))}
+          </div>
+        )}
 
       </div>
 
       {/* Mobile: a pinned coverflow driven by vertical scroll */}
-      <MobileFlow language={language} label={label} onOpen={setOpen} />
+      {desk !== true && <MobileFlow language={language} label={label} onOpen={setOpen} />}
 
       <Sheet open={!!open} onClose={close} labelledBy="reel-title">
         {open && <ReelStory reel={open} language={language} />}
