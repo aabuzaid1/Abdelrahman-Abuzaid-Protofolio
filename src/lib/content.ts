@@ -122,7 +122,7 @@ export const common = {
   instagramUrl: 'https://www.instagram.com/a.abuzaid06/',
   fed3SiteUrl: 'https://fed3.ngo',
   fed3InstagramUrl: 'https://www.instagram.com/fed3.ngo/',
-  cvUrl: '/Abdelrahman-Abuzaid-CV-Part-Time-2026-v2.docx',
+  cvUrl: '/Abdelrahman-Abuzaid-CV.docx',
 };
 
 export const navSections: NavSection[] = [
