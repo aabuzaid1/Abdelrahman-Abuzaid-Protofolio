@@ -1,18 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ElementType } from 'react';
-import {
-  animate,
-  AnimatePresence,
-  motion,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from 'framer-motion';
+import { animate, AnimatePresence, motion, useInView, useMotionValue, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion';
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -84,7 +73,7 @@ export function MaskWords({
         <span key={`${w}-${i}`} aria-hidden="true" className="inline-block overflow-hidden align-top pb-[0.12em] -mb-[0.12em]">
           <motion.span
             className="inline-block will-change-transform"
-            initial={reduce ? false : { y: '108%' }}
+            initial={{ y: '108%' }}
             animate={show || reduce ? { y: '0%' } : { y: '108%' }}
             transition={{ duration: 1.1, ease: EASE, delay: delay + i * stagger }}
           >
@@ -181,7 +170,7 @@ export function CursorLabel() {
       {/* ring around the pointer */}
       <motion.div className="absolute left-0 top-0" style={{ x: rx, y: ry }}>
         <motion.span
-          className="absolute block h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ivory/70"
+          className="absolute block h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-leaf"
           initial={false}
           animate={{ scale: on ? (down ? 0.7 : 1) : 0.3, opacity: on ? 1 : 0 }}
           transition={{ duration: 0.35, ease: EASE }}
@@ -194,13 +183,13 @@ export function CursorLabel() {
           {on && (
             <motion.span
               key={label}
-              className="absolute start-6 top-5 flex items-center gap-2 whitespace-nowrap rounded-full border border-ivory/15 bg-plum/85 py-1.5 ps-3 pe-3.5 text-[12.5px] text-ivory shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)] backdrop-blur-md rtl:start-auto rtl:end-6"
+              className="absolute start-6 top-5 flex items-center gap-2 whitespace-nowrap stock-ivory torn tear-chip-a py-2 ps-3.5 pe-4 text-[12.5px] font-medium text-ink rtl:start-auto rtl:end-6"
               initial={{ opacity: 0, y: 6, filter: 'blur(4px)' }}
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               exit={{ opacity: 0, y: 4, transition: { duration: 0.15 } }}
               transition={{ duration: 0.3, ease: EASE }}
             >
-              <svg width="9" height="9" viewBox="0 0 9 9" fill="none" className="text-gold rtl:-scale-x-100">
+              <svg width="9" height="9" viewBox="0 0 9 9" fill="none" className="rtl:-scale-x-100">
                 <path d="M1.5 7.5 7.5 1.5M3 1.5h4.5V6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               {label}
@@ -273,4 +262,12 @@ export function useMediaQuery(query: string) {
     () => window.matchMedia(query).matches,
     () => false,
   );
+}
+
+/**
+ * Framer's own hook answers on the first client render, which no longer matches the
+ * server's HTML. This one hydrates with the server's answer, then switches.
+ */
+export function useReducedMotion() {
+  return useMediaQuery('(prefers-reduced-motion: reduce)');
 }

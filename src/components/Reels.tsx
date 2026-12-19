@@ -8,6 +8,7 @@ import { getText, motionReels, uiText, type Language, type MotionReel } from '@/
 import { motionIntro } from '@/lib/story';
 import Sheet from './Sheet';
 import { MaskWords, useIsDesktop } from './motion/primitives';
+import { Cloud, CutLink, Paper, Ripped, Sun, Tack, hash } from './paper/Paper';
 
 /**
  * Motion: three columns of reel covers travel against each other as you scroll,
@@ -25,8 +26,14 @@ export default function Reels() {
   const label = getText(motionIntro.open, language);
 
   return (
-    <section id="motion" ref={ref} className="relative bg-plum pt-28 md:py-40">
-      <div className="wrap grid gap-14 md:grid-cols-12 md:gap-6">
+    <section id="motion" ref={ref} className="ripped on-velvet z-10 pt-28 md:py-40">
+      <Ripped stock="dark" edge="b" />
+      {/* clipped on its own layer so the torn top edge can overhang */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <Sun className="absolute -end-[14vw] top-[22%] w-[min(78vw,1100px)]" />
+        <Cloud id="reels-a" className="absolute end-[46%] top-[16%] hidden w-[20vw] md:block" />
+      </div>
+      <div className="wrap relative grid gap-14 md:grid-cols-12 md:gap-6">
         <div className="md:col-span-4">
           <div className="md:sticky md:top-32">
             <MaskWords as="h2" key={language} text={getText(motionIntro.title, language)} className="display text-[clamp(2.4rem,4.4vw,4.4rem)] text-ivory" />
@@ -34,7 +41,7 @@ export default function Reels() {
             <ol className="mt-10 border-b border-rule">
               {motionIntro.steps.map((s, i) => (
                 <li key={i} className="flex gap-5 border-t border-rule py-4 text-[15px] text-ivory/90">
-                  <span className="tnum w-4 text-ink-3">{i + 1}</span>
+                  <span className="display tnum w-5 text-[1.5rem] leading-none text-gold">{i + 1}</span>
                   {getText(s, language)}
                 </li>
               ))}
@@ -44,7 +51,7 @@ export default function Reels() {
 
         {/* Desktop: counter-moving columns */}
         {desk !== false && (
-          <div className="hidden h-[150svh] overflow-hidden md:col-span-8 md:grid md:grid-cols-3 md:gap-5">
+          <div className="hidden h-[150svh] overflow-hidden px-3 [mask-image:linear-gradient(to_bottom,transparent,black_6%,black_94%,transparent)] md:col-span-8 md:pe-12 md:grid md:grid-cols-3 md:gap-5">
             {cols.map((reels, c) => (
               <Column key={c} c={c} p={scrollYProgress} reels={reels} language={language} label={label} onOpen={setOpen} />
             ))}
@@ -116,7 +123,7 @@ function FlowDot({ i, n, p }: { i: number; n: number; p: MotionValue<number> }) 
   });
   const bg = useTransform(p, (v) => {
     const d = Math.abs(Math.min(1, Math.max(0, (v - 0.05) / 0.9)) * (n - 1) - i);
-    return d < 0.5 ? '#CFA766' : 'rgba(238,231,223,0.25)';
+    return d < 0.5 ? '#CFA769' : 'rgba(238,231,223,0.3)';
   });
   return <motion.span className="block h-1.5 rounded-full" style={{ width: w, backgroundColor: bg }} />;
 }
@@ -146,7 +153,7 @@ function Column({
   // Repeat covers so a column never runs out while it travels.
   const strip = [...reels, ...reels, ...reels];
   return (
-    <motion.div style={{ y }} className="flex flex-col gap-5">
+    <motion.div style={{ y }} className="flex flex-col gap-7">
       {strip.map((r, i) => (
         <Cover key={`${r.id}-${i}`} reel={r} language={language} label={label} onOpen={onOpen} hiddenFromA11y={i >= reels.length} />
       ))}
@@ -176,19 +183,19 @@ function Cover({
       tabIndex={hiddenFromA11y ? -1 : 0}
       aria-hidden={hiddenFromA11y || undefined}
       aria-label={`${label}: ${getText(reel.title, language)}`}
-      className={`group relative block aspect-[9/16] overflow-hidden rounded-[12px] bg-wine ${className}`}
+      className={`group relative block w-full ${className}`}
+      style={{ rotate: `${((hash(reel.id.length * 3.3 + reel.id.charCodeAt(1)) - 0.5) * 4).toFixed(2)}deg` }}
     >
-      <Image
-        src={reel.coverSrc}
-        alt=""
-        fill
-        sizes="(max-width: 768px) 66vw, 22vw"
-        className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]"
-      />
-      <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-plum/90 to-transparent p-4 pt-16 text-start text-[13px]">
-        <span className="text-ivory">{getText(reel.title, language)}</span>
-        <span className="tnum shrink-0 text-ink-2" dir="ltr">{reel.duration}</span>
-      </span>
+      {/* A print on ivory card: it lifts under the pointer */}
+      <Paper tear={reel.id.length % 2 ? 'card-a' : 'card-c'} className="p-2.5 pb-0 transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:-translate-y-2 group-hover:rotate-1">
+        <span className="relative block aspect-[9/15] overflow-hidden bg-velvet">
+          <Image src={reel.coverSrc} alt="" fill sizes="(max-width: 768px) 66vw, 22vw" className="object-cover" />
+        </span>
+        <span className="flex min-h-[56px] items-center justify-between gap-3 px-1 py-2 text-start text-[13px] leading-snug">
+          <span className="font-medium text-ivory">{getText(reel.title, language)}</span>
+          <span className="tnum shrink-0 text-ink-3" dir="ltr">{reel.duration}</span>
+        </span>
+      </Paper>
     </button>
   );
 }
@@ -201,7 +208,8 @@ function ReelStory({ reel, language }: { reel: MotionReel; language: Language })
   ];
   return (
     <article className="grid gap-10 md:grid-cols-12">
-      <div className="relative mx-auto aspect-[9/16] w-[62%] max-w-[320px] overflow-hidden rounded-[14px] md:col-span-4 md:w-full">
+      <div className="relative mx-auto aspect-[9/16] w-[62%] max-w-[320px] -rotate-2 border-[8px] border-fibre shadow-[0_14px_18px_rgba(15,5,8,0.4)] md:col-span-4 md:w-full">
+        <Tack className="-top-5 left-1/2 z-10 -translate-x-1/2 rotate-3" />
         <Image src={reel.coverSrc} alt={getText(reel.title, language)} fill sizes="320px" className="object-cover" />
       </div>
       <div className="md:col-span-8">
@@ -228,9 +236,9 @@ function ReelStory({ reel, language }: { reel: MotionReel; language: Language })
               <span key={s}>{s}</span>
             ))}
           </p>
-          <a href={reel.channelUrl} target="_blank" rel="noopener noreferrer" className="h-12 rounded-full bg-gold px-6 text-[15px] font-medium leading-[3rem] text-plum transition-colors hover:bg-ivory">
+          <CutLink small href={reel.channelUrl} target="_blank" rel="noopener noreferrer">
             {language === 'ar' ? 'شاهد على إنستغرام' : 'Watch on Instagram'}
-          </a>
+          </CutLink>
         </div>
       </div>
     </article>

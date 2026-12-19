@@ -5,13 +5,23 @@ import { useLanguage } from '@/context/LanguageContext';
 import { getText } from '@/lib/content';
 import { navCopy } from '@/lib/story';
 import { scrollToY } from './motion/SmoothScroll';
+import { hash } from './paper/Paper';
 
 /**
- * A surveyor's staff on the edge of the page.
+ * A paper ruler on the edge of the page.
  * The ruler marks where each chapter really starts, a gold marker reads how far you are,
  * and the name of the next chapter waits at the foot of the staff, climbs it as you scroll,
  * and turns the corner into the heading. On phones it is a slim staff with the name riding it.
  */
+
+// Torn all round, in px across and % along, so it fits any height
+const RULER = (() => {
+  const n = 60;
+  const j = (i: number, k: number) => (2.2 + hash(i * 3.7 + k) * 2.4).toFixed(1);
+  const left = Array.from({ length: n + 1 }, (_, i) => `${j(i, 1)}px ${((i / n) * 100).toFixed(1)}%`);
+  const right = Array.from({ length: n + 1 }, (_, i) => `calc(100% - ${j(i, 9)}px) ${(100 - (i / n) * 100).toFixed(1)}%`);
+  return `polygon(${[...left, ...right].join(',')})`;
+})();
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -48,7 +58,7 @@ function geometry(desk: boolean, rtl: boolean, H: number): Geo {
     return { desk, rtl, W, H, d, Lt: Lh + La + Lv, Lh, La, Lv, railX, y0: hy + R + 30, y1: H - 6 };
   }
   const W = 34;
-  const lane = rtl ? 20 : W - 20;
+  const lane = rtl ? 11 : W - 11;
   const railX = rtl ? 3 : W - 3;
   const d = rtl ? `M${lane} ${H} V0` : `M${lane} 0 V${H}`;
   return { desk, rtl, W, H, d, Lt: H, Lh: 0, La: 0, Lv: H, railX, y0: 0, y1: H };
@@ -184,8 +194,14 @@ export default function SideRail() {
       el.style.opacity = Math.abs(ty - my) < 16 ? '0' : '1';
     });
 
-    // Once the page lifts off the gold footer behind the heading, the staff turns plum
-    rootRef.current?.classList.toggle('on-gold', mainBottom < 150);
+    // Over light paper (the offers sheet, the gold footer) the heading is printed in ink
+    const light =
+      mainBottom < 150 ||
+      Array.from(document.querySelectorAll('[data-light]')).some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top < 150 && r.bottom > 150;
+      });
+    rootRef.current?.classList.toggle('on-light', light);
   }, [g, n, baseFont]);
 
   const schedule = useCallback(() => {
@@ -239,8 +255,8 @@ export default function SideRail() {
   };
 
   const ink = 'var(--rail-ink)';
-  const dim = 'var(--rail-dim)';
-  const accent = 'var(--rail-accent)';
+  const dim = 'var(--rail-tick)';
+  const accent = 'var(--ink)';
   const numX = g ? (g.rtl ? g.railX + 18 : g.railX - 18) : 0;
   const tickDir = g?.rtl ? 1 : -1;
 
@@ -257,9 +273,13 @@ export default function SideRail() {
               <path id={`rail-path-${g.desk ? 'd' : 'm'}`} d={g.d} />
             </defs>
 
-            {/* the staff */}
-            <line x1={g.railX} x2={g.railX} y1={g.y0} y2={g.y1} stroke={dim} strokeWidth="1" />
-            {Array.from({ length: g.desk ? 51 : 26 }).map((_, k, arr) => {
+            {/* the ruler: a strip of ivory paper, printed in ink */}
+            <foreignObject x={g.rtl ? 0 : g.desk ? g.W - 52 : g.W - 21} y={g.y0 - 16} width={g.desk ? 52 : 21} height={g.y1 - g.y0 + 26} className="overflow-visible">
+              <div className="lift-1 h-full">
+                <div className="stock-ivory torn h-full" style={{ ['--tear' as string]: RULER }} />
+              </div>
+            </foreignObject>
+            {Array.from({ length: g.desk ? 51 : 0 }).map((_, k, arr) => {
               const ty = lerp(g.y0, g.y1, k / (arr.length - 1));
               const major = g.desk ? k % 5 === 0 : k % 5 === 0;
               const len = g.desk ? (major ? 9 : 5) : major ? 7 : 4;
@@ -282,7 +302,7 @@ export default function SideRail() {
               const ty = lerp(g.y0, g.y1, m);
               return (
                 <g key={i} ref={(el) => void (numRefs.current[i] = el)} className="rail-num transition-opacity duration-300">
-                  <line x1={g.railX} x2={g.railX + tickDir * (g.desk ? 14 : 10)} y1={ty} y2={ty} strokeWidth="1.25" />
+                  <line x1={g.railX} x2={g.railX + tickDir * (g.desk ? 14 : 4)} y1={ty} y2={ty} strokeWidth="1.25" />
                   {g.desk && (
                     <text x={numX} y={ty + 3} textAnchor={g.rtl ? 'start' : 'end'} fontSize="9.5" className="tnum">
                       {String(i + 1).padStart(2, '0')}
@@ -297,8 +317,9 @@ export default function SideRail() {
               <g key={it.id} ref={(el) => void (labelRefs.current[i] = el)} style={{ opacity: 0 }}>
                 <text
                   ref={(el) => void (textRefs.current[i] = el)}
-                  className="display rail-label"
-                  fill={ink}
+                  className={`display ${g.desk ? 'rail-label' : ''}`}
+                  fill={g.desk ? ink : 'var(--ink)'}
+                  stroke={g.desk ? undefined : 'none'}
                   fontSize={baseFont}
                   textAnchor={g.desk && !g.rtl ? 'end' : 'start'}
                   dominantBaseline={g.desk ? 'auto' : 'middle'}
@@ -315,17 +336,21 @@ export default function SideRail() {
             <g ref={markerRef}>
               <line
                 x1={g.railX}
-                x2={g.railX + tickDir * (g.desk ? 40 : 14)}
+                x2={g.railX + tickDir * (g.desk ? 32 : 11)}
                 y1="0"
                 y2="0"
                 stroke={accent}
                 strokeWidth="1.5"
               />
-              <circle cx={g.railX} cy="0" r={g.desk ? 3 : 2.5} fill="var(--rail-rose)" />
+              <circle cx={g.railX} cy="0" r={g.desk ? 4.5 : 3} fill="var(--leaf)" stroke={accent} strokeWidth="1.2" />
               {g.desk && (
-                <text ref={readoutRef} x={numX} y="-6" textAnchor={g.rtl ? 'start' : 'end'} fontSize="10" fill={accent} className="tnum">
-                  000%
-                </text>
+                <>
+                  {/* a gold paper flag that rides the ruler */}
+                  <path d={g.rtl ? 'M50 0 L58 -9 H98 V9 H58 Z' : `M${g.W - 50} 0 L${g.W - 58} -9 H${g.W - 98} V9 H${g.W - 58} Z`} fill="var(--leaf)" style={{ filter: 'drop-shadow(0 3px 3px rgba(15,5,8,.45))' }} />
+                  <text ref={readoutRef} x={g.rtl ? 79 : g.W - 79} y="3.5" textAnchor="middle" fontSize="10.5" fontWeight="600" fill={accent} className="tnum">
+                    000%
+                  </text>
+                </>
               )}
             </g>
           </svg>

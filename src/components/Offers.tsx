@@ -10,6 +10,7 @@ import { getText } from '@/lib/content';
 import { offers, offersIntro } from '@/lib/story';
 import OfferArt from './OfferArt';
 import { EASE, MaskWords, useIsDesktop } from './motion/primitives';
+import { Paper, Ripped, hash } from './paper/Paper';
 
 type OfferT = (typeof offers)[number];
 
@@ -48,8 +49,10 @@ export default function Offers() {
     <section
       id="offers"
       ref={ref}
-      className="relative z-10 rounded-t-[28px] bg-plum shadow-[0_-40px_80px_rgba(0,0,0,0.45)] md:h-[420vh]"
+      data-light=""
+      className="ripped on-ivory z-10 md:h-[420vh]"
     >
+      <Ripped stock="ivory" />
       {/* Desktop: pinned scene */}
       {desk !== false && (
       <div className="sticky top-0 hidden h-[100svh] overflow-hidden md:block">
@@ -85,7 +88,7 @@ export default function Offers() {
                     animate="center"
                     exit="exit"
                     transition={{ duration: 0.9, ease: EASE }}
-                    className="display absolute inset-0 text-[clamp(4.2rem,8.4vw,8.2rem)] leading-none text-gold rtl:text-[clamp(3.6rem,7vw,6.8rem)] rtl:leading-[1.35]"
+                    className="display absolute inset-0 text-ivory text-[clamp(4.2rem,8.4vw,8.2rem)] leading-none rtl:text-[clamp(3.6rem,7vw,6.8rem)] rtl:leading-[1.35]"
                   >
                     {getText(offer.word, language)}
                   </motion.div>
@@ -146,20 +149,19 @@ function OfferBody({ offer, language }: { offer: OfferT; language: Language }) {
         </motion.p>
         <div className="mt-5">
           <motion.p variants={rise} custom={4} className="text-[14px] text-ink-3">{getText(offersIntro.proofLabel, language)}</motion.p>
-          <ul className="mt-3 flex flex-wrap items-end gap-3">
+          <ul className="mt-3 flex flex-wrap items-end gap-2.5">
             {offer.proof.map((pr, i) => (
               <motion.li key={pr.label} variants={deal} custom={i}>
                 <a href={pr.href} target="_blank" rel="noreferrer" className="group block" data-cursor={pr.label}>
                   <span
-                    className={`relative block overflow-hidden rounded-[8px] border border-rule bg-wine shadow-[0_18px_30px_-12px_rgba(0,0,0,0.7)] transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:-translate-y-1.5 ${
-                      pr.tall ? 'aspect-[9/16] h-[clamp(96px,15svh,132px)]' : 'aspect-[16/10] h-[clamp(70px,11svh,96px)]'
-                    }`}
+                    className="block transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:-translate-y-1.5 group-hover:rotate-0!"
+                    style={{ transform: `rotate(${(hash(i + offer.kind.length) - 0.5) * 7}deg)` }}
                   >
-                    {pr.img ? (
-                      <Image src={pr.img} alt="" fill sizes="180px" className="object-cover object-top" />
-                    ) : (
-                      <ChatThumb />
-                    )}
+                    <Paper tear={i % 2 ? 'card-a' : 'card-c'} className="p-1.5">
+                      <span className={`relative block overflow-hidden ${pr.tall ? 'aspect-[9/16] h-[clamp(84px,13svh,116px)]' : 'aspect-[16/10] h-[clamp(54px,9svh,78px)]'}`}>
+                        {pr.img ? <Image src={pr.img} alt="" fill sizes="180px" className="object-cover object-top" /> : <ChatThumb />}
+                      </span>
+                    </Paper>
                   </span>
                   <span className="mt-2 block text-[13px] text-ivory">
                     {pr.label}
@@ -194,11 +196,11 @@ const deal = {
 /** A tiny drawn inbox for projects that have no public screenshot. */
 function ChatThumb() {
   return (
-    <span className="absolute inset-0 flex flex-col justify-center gap-1.5 bg-plum px-2.5" aria-hidden="true">
+    <span className="absolute inset-0 flex flex-col justify-center gap-1.5 stock-velvet px-2.5" aria-hidden="true">
       {[0.8, 0.55, 0.7].map((w, i) => (
         <span key={i} className="flex items-center gap-1.5">
-          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${i === 1 ? 'bg-rose' : 'bg-velvet'}`} />
-          <span className="h-1.5 rounded-full bg-ink-3/50" style={{ width: `${w * 100}%` }} />
+          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${i === 1 ? 'bg-leaf' : 'bg-fibre/60'}`} />
+          <span className="h-1.5 rounded-full bg-fibre/50" style={{ width: `${w * 100}%` }} />
         </span>
       ))}
     </span>
@@ -217,10 +219,11 @@ function IndexTab({ p, i, count, on, label, onClick }: { p: MotionValue<number>;
   const fill = useTransform(p, [i / count, (i + 1) / count], [0, 1], { clamp: true });
   return (
     <button type="button" onClick={onClick} aria-current={on ? 'true' : undefined} className="group text-start focus-visible:outline-none">
-      <div className="h-px w-full bg-rule">
-        <motion.div className="h-px origin-left bg-gold rtl:origin-right" style={{ scaleX: fill }} />
+      {/* A strip of gold paper is laid along the tab as its offer plays */}
+      <div className="relative h-[7px] w-full bg-ivory/12">
+        <motion.div className="stock-gold absolute inset-0 origin-left shadow-[0_2px_3px_rgba(15,5,8,0.35)] rtl:origin-right" style={{ scaleX: fill }} />
       </div>
-      <span className={`mt-3 flex gap-2 text-[14px] transition-colors duration-500 group-focus-visible:underline ${on ? 'text-ivory' : 'text-ink-3 group-hover:text-ink-2'}`}>
+      <span className={`mt-3 flex gap-2 text-[14px] transition-colors duration-500 group-focus-visible:underline ${on ? 'font-semibold text-ivory' : 'text-ink-3 group-hover:text-ivory'}`}>
         <span className="tnum">{i + 1}</span>
         <span>{label}</span>
       </span>
@@ -246,7 +249,7 @@ function MobileOffer({ offer, language }: { offer: OfferT; language: Language })
         <OfferArt kind={offer.kind} play={seen} />
       </motion.div>
       <div className="mt-6 overflow-hidden">
-        <motion.p style={{ x: wordX, opacity: wordO }} className="display text-[3.25rem] leading-none text-gold rtl:leading-[1.4]">
+        <motion.p style={{ x: wordX, opacity: wordO }} className="display text-[3.25rem] leading-none text-ivory rtl:leading-[1.4]">
           {getText(offer.word, language)}
         </motion.p>
       </div>

@@ -9,10 +9,11 @@ import { getText, type Language } from '@/lib/content';
 import { allCertificates, certificateGroups, certificatesCopy as C, type Certificate } from '@/lib/certificates';
 import { CountUp, EASE, MaskWords } from './motion/primitives';
 import { setScrollLocked } from './motion/SmoothScroll';
+import { CutButton, Paper, Ripped, Tack } from './paper/Paper';
 
 /**
- * Certificates, hung like framed prints.
- * Grouped by where they came from; each frame opens a full-size viewer
+ * Certificates, taped to the desk like prints.
+ * Grouped by where they came from; each print opens a full-size viewer
  * that steps through all of them with the arrow keys.
  */
 export default function Certificates() {
@@ -21,12 +22,13 @@ export default function Certificates() {
   const close = useCallback(() => setOpen(null), []);
 
   return (
-    <section id="recognition" className="relative border-t border-rule bg-plum py-28 md:py-40">
+    <section id="recognition" className="ripped on-velvet z-10 py-28 md:py-40">
+      <Ripped stock="dark" edge="b" />
       <div className="wrap">
         <div className="grid gap-10 md:grid-cols-12 md:gap-6">
           <div className="md:col-span-7">
             <p className="flex items-center gap-2.5 text-[13px] text-gold">
-              <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
+              <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
               {getText(C.eyebrow, language)}
             </p>
             <MaskWords
@@ -89,9 +91,9 @@ function Frame({ c, k, language, onOpen }: { c: Certificate; k: number; language
   return (
     <motion.li
       ref={ref}
-      initial={{ opacity: 0, y: 28 }}
-      animate={seen ? { opacity: 1, y: 0 } : undefined}
-      transition={{ duration: 0.9, ease: EASE, delay: k * 0.08 }}
+      initial={{ opacity: 0, y: 50, rotate: k % 2 ? 10 : -10, scale: 1.1 }}
+      animate={seen ? { opacity: 1, y: 0, rotate: 0, scale: 1 } : undefined}
+      transition={{ duration: 0.8, ease: EASE, delay: k * 0.1 }}
     >
       <button
         type="button"
@@ -100,18 +102,24 @@ function Frame({ c, k, language, onOpen }: { c: Certificate; k: number; language
         aria-label={`${getText(C.view, language)}: ${getText(c.title, language)}`}
         className="group block w-full text-start"
       >
-        <span className="relative block rounded-[18px] border border-rule bg-wine p-3 transition-[transform,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1.5 group-hover:border-gold/50 group-hover:shadow-[0_30px_60px_-25px_rgba(0,0,0,0.8)] sm:p-4">
-          <span className="relative block aspect-[4/3] overflow-hidden rounded-[6px] bg-paper shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)]">
+        <span
+          className="block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-2 group-hover:rotate-0!"
+          style={{ transform: `rotate(${[-1.8, 1.2, -0.7, 2][(k + c.id.length) % 4]}deg)` }}
+        >
+          <Paper tear={(['card-a', 'card-b', 'card-c'] as const)[k % 3]} lift={2} className="p-3">
+          <Tack className="-top-3 left-1/2 z-10 -translate-x-1/2 -rotate-2" />
+          <span className="relative block aspect-[4/3] overflow-hidden bg-fibre">
             <Image
               src={c.src}
               alt={getText(c.title, language)}
               fill
               sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 360px"
-              className={`object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.035] ${c.ratio < 1 ? 'object-top' : 'object-center'}`}
+              className={`object-cover ${c.ratio < 1 ? 'object-top' : 'object-center'}`}
             />
           </span>
+          </Paper>
         </span>
-        <span className="mt-5 block px-1">
+        <span className="mt-6 block px-1">
           <span className="tnum block text-[13px] text-gold">{getText(c.when, language)}</span>
           <span className="mt-2 block text-[1.08rem] font-medium leading-snug text-ivory">{getText(c.title, language)}</span>
           <span className="mt-1.5 block text-[13px] leading-relaxed text-ink-3">{getText(c.issuer, language)}</span>
@@ -188,21 +196,16 @@ function Viewer({
           transition={{ duration: 0.35 }}
           data-lenis-prevent
         >
-          <div className="absolute inset-0 bg-plum/92 backdrop-blur-md" onClick={onClose} aria-hidden="true" />
+          <div className="absolute inset-0 stock-dark opacity-[0.97]" onClick={onClose} aria-hidden="true" />
 
           <div className="relative z-10 flex items-center justify-between px-5 pt-5 sm:px-8 sm:pt-7">
             <p className="tnum text-[13px] text-ink-3">
               {String(index + 1).padStart(2, '0')} {getText(C.of, language)} {String(n).padStart(2, '0')}
             </p>
-            <button
-              ref={closeRef}
-              type="button"
-              onClick={onClose}
-              className="flex h-10 items-center gap-2 rounded-full border border-rule px-4 text-[14px] text-ivory transition-colors hover:border-gold/60"
-            >
+            <CutButton small stock="ivory" ref={closeRef} type="button" onClick={onClose} className="gap-2">
               {getText(C.close, language)}
               <span aria-hidden="true" className="text-[18px] leading-none">×</span>
-            </button>
+            </CutButton>
           </div>
 
           <div className="relative z-10 flex min-h-0 flex-1 items-center justify-center gap-3 px-3 py-6 sm:gap-6 sm:px-8">
@@ -211,9 +214,9 @@ function Viewer({
               <motion.figure
                 key={c.id}
                 className="flex h-full min-h-0 max-w-[1100px] flex-1 flex-col items-center justify-center"
-                initial={{ opacity: 0, y: 14, scale: 0.985 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -10, scale: 0.985 }}
+                initial={{ opacity: 0, y: 40, rotate: -4, scale: 1.05 }}
+                animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, x: rtl ? 120 : -120, rotate: rtl ? 5 : -5 }}
                 transition={{ duration: 0.45, ease: EASE }}
               >
                 <div
@@ -256,7 +259,7 @@ function Arrow({ dir, rtl, label, onClick }: { dir: 'prev' | 'next'; rtl: boolea
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full border border-rule text-ivory transition-colors hover:border-gold/60 hover:text-gold sm:flex"
+      className="hidden h-12 w-12 shrink-0 items-center justify-center stock-gold rounded-full text-ink shadow-[0_6px_10px_rgba(15,5,8,0.5)] transition-transform duration-300 hover:scale-110 sm:flex"
     >
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" style={{ transform: pointsLeft ? undefined : 'scaleX(-1)' }}>
         <path d="M11 3.5 5.5 9l5.5 5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { useLanguage } from '@/context/LanguageContext';
 import { common, getText } from '@/lib/content';
 import { hero } from '@/lib/story';
-import { EASE, Magnetic, MaskWords } from './motion/primitives';
+import { EASE, Magnetic, MaskWords, useReducedMotion } from './motion/primitives';
 import { scrollToId } from './motion/SmoothScroll';
 import Badge from './Badge';
+import { Cloud, CutButton, Sun, Tape } from './paper/Paper';
 
 /**
  * The one orchestrated load moment of the page.
@@ -31,7 +32,7 @@ export default function Hero() {
   const dim = useTransform(scrollY, (y) => 0.65 * Math.min(1, y / (vh() * 0.9)));
 
   const fade = (delay: number) => ({
-    initial: reduce ? false : { opacity: 0, y: 14 },
+    initial: { opacity: 0, y: 14 },
     animate: ready || reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 },
     transition: { duration: 1, ease: EASE, delay },
   });
@@ -42,9 +43,29 @@ export default function Hero() {
         className="relative h-full origin-top"
         style={reduce ? undefined : { scale, y: lift }}
       >
-        <div className="wrap grid h-full grid-cols-12 items-end gap-x-6 pb-[clamp(2rem,6vh,4.5rem)] pt-28">
+        {/* The scene the badge hangs in: a gold sun, two halftone clouds and a run of punched tape */}
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute -end-[34vw] top-[8vw] w-[118vw] md:-end-[11vw] md:top-auto md:bottom-[-18vh] md:w-[min(56vw,108svh)]"
+          initial={{ scale: 0.4, rotate: -30, opacity: 0 }}
+          animate={ready || reduce ? { scale: 1, rotate: 0, opacity: 1 } : undefined}
+          transition={{ duration: 1.5, ease: EASE, delay: 0.1 }}
+        >
+          <Sun className="w-full" />
+        </motion.div>
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute end-[-6%] top-[330px] w-[44vw] md:end-[-3vw] md:top-auto md:bottom-[12vh] md:w-[21vw]"
+          initial={{ x: language === 'ar' ? '-120%' : '120%' }}
+          animate={ready || reduce ? { x: '0%' } : undefined}
+          transition={{ duration: 1.6, ease: EASE, delay: 0.5 }}
+        >
+          <Cloud id="hero-a" className="w-full" />
+        </motion.div>
+
+        <div className="wrap grid h-full grid-cols-12 items-end gap-x-6 pb-[clamp(2rem,9vh,5.5rem)] pt-28">
           {/* Portrait: a staff badge hanging from a lanyard, draggable */}
-          <div className="relative col-span-12 row-start-1 -mt-28 h-[min(128vw,520px)] md:absolute md:inset-y-0 md:end-[var(--pad)] md:mt-0 md:h-auto md:w-[min(34vw,460px)]">
+          <div className="relative col-span-12 row-start-1 -mt-28 h-[570px] md:absolute md:inset-y-0 md:end-[var(--pad)] md:mt-0 md:h-auto md:w-[min(34vw,460px)]">
             <Badge />
           </div>
 
@@ -72,12 +93,9 @@ export default function Hero() {
 
               <motion.div {...fade(1.2)} className="flex flex-wrap items-center gap-6">
                 <Magnetic>
-                  <button
-                    onClick={() => scrollToId('work')}
-                    className="h-14 rounded-full bg-gold px-8 text-[15px] font-medium text-plum transition-colors hover:bg-ivory"
-                  >
+                  <CutButton stock="ivory" onClick={() => scrollToId('work')}>
                     {getText(hero.seeWork, language)}
-                  </button>
+                  </CutButton>
                 </Magnetic>
                 <button
                   onClick={() => scrollToId('contact')}
@@ -100,6 +118,16 @@ export default function Hero() {
             </motion.div>
           </div>
         </div>
+      </motion.div>
+
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-x-[4vw] bottom-[-14px] hidden rotate-[-1.6deg] md:block"
+        initial={{ x: '-100%' }}
+        animate={ready || reduce ? { x: '0%' } : undefined}
+        transition={{ duration: 1.7, ease: EASE, delay: 0.7 }}
+      >
+        <Tape id="hero" hole="#341d23" />
       </motion.div>
 
       {/* Recedes into shadow as the next section covers it */}

@@ -10,6 +10,7 @@ import Beliefs from '@/components/Beliefs';
 import Contact from '@/components/Contact';
 import SideRail from '@/components/SideRail';
 import SmoothScroll from '@/components/motion/SmoothScroll';
+import { TornEnd } from '@/components/paper/Paper';
 import { CursorLabel } from '@/components/motion/primitives';
 
 export default function Home() {
@@ -20,7 +21,7 @@ export default function Home() {
       <Nav />
       <SideRail />
       {/* Everything above the footer sits on its own layer so the footer can be revealed beneath it */}
-      <main className="relative z-10 bg-plum">
+      <main className="stock-velvet relative z-10">
         <div className="relative">
           <Hero />
           <Offers />
@@ -31,6 +32,7 @@ export default function Home() {
         <Journey />
         <Certificates />
         <Beliefs />
+        <TornEnd />
       </main>
       <Contact />
     </>

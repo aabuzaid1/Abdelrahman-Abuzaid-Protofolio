@@ -4,17 +4,20 @@ Bilingual (`EN` / `AR`, `LTR` / `RTL`) portfolio for **Abdelrahman Abuzaid** (`@
 
 ## Tech Stack
 - **Framework:** Next.js 16 (App Router) · React 19 · TypeScript
-- **Styling:** Tailwind CSS v4 (Velvet Crimson tokens: `#14090E`, `#240E17`, `#3B0D1D`, `#F5B749`, `#FAF6F0`)
+- **Styling:** Tailwind CSS v4, paper-collage look (`#341D23` velvet, `#261419` dark, `#CFA769` gold, `#EEE7DF` ivory, `#FBF7EF` torn fibre). `.stock-*` sets the paper, `.on-velvet` / `.on-ivory` / `.on-gold` flip the ink tokens to suit it.
 - **Typography:** `Bodoni Moda` (EN display), `IBM Plex Sans` (EN text), `IBM Plex Sans Arabic` (AR)
+- **Paper kit:** `src/components/paper/Paper.tsx` (sheets, ripped edges, tape, stamps, sun, cloud). Its assets are generated, do not edit them by hand:
+  - `python scripts/build-textures.py` writes the stocks in `public/paper/*.webp`
+  - `node scripts/build-paper.mjs` writes the torn edges in `src/app/paper-edges.css`
 - **Motion:** Framer Motion + Lenis smooth scroll. Each section has its own motion idea:
-  - Hero: one load sequence (portrait curtain, words rising from a mask), then recedes as the next section slides over it
-  - What I do: pinned scene, verb slot-swap + self-drawing line illustrations (`OfferArt.tsx`)
-  - How I work: vertical scroll drives a horizontal track; background shifts plum → velvet
-  - Work: stacking cards that settle back and dim
-  - Motion: three reel columns travelling against each other
-  - Experience: gold thread fills the timeline, numbers count in
-  - Beliefs: words brighten as you read; tool belt reacts to scroll speed
-  - Contact: gold footer revealed under the page like a curtain
+  - Hero: a paper badge swings on a punched-tape strap in front of a turning sun
+  - What I do: pinned scene, verb slot-swap + cut-paper scenes (`OfferArt.tsx`)
+  - How I work: vertical scroll drives a horizontal track; punched tape is stamped at each step
+  - Work: torn sheets that pile up
+  - Motion: reel prints travelling against each other
+  - Experience: punched tape unrolls down the timeline, stamps land on each entry
+  - Beliefs: words brighten as you read; two tapes react to scroll speed
+  - Contact: gold paper footer revealed under the torn page
 - **Copy:** plain-language narrative in `src/lib/story.ts`; detailed case-study data in `src/lib/content.ts`
 
 ## Run Locally

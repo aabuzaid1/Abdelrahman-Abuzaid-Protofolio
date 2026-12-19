@@ -7,6 +7,7 @@ import { common, getText } from '@/lib/content';
 import { navCopy, hero } from '@/lib/story';
 import { scrollToId, setScrollLocked } from './motion/SmoothScroll';
 import { EASE } from './motion/primitives';
+import { Cloud, CutButton, Sun } from './paper/Paper';
 
 export default function Nav() {
   const { language, toggleLanguage } = useLanguage();
@@ -38,12 +39,12 @@ export default function Nav() {
     <>
       <motion.header
         className="fixed inset-x-0 top-0 z-50"
-        animate={{ y: hidden ? '-100%' : '0%' }}
+        animate={{ y: hidden ? '-140%' : '0%' }}
         transition={{ duration: 0.6, ease: EASE }}
       >
         <div
           className={`transition-colors duration-500 ${
-            solid && !open ? 'bg-plum/80 backdrop-blur-md' : 'bg-transparent'
+            solid && !open ? 'stock-velvet shadow-[0_8px_18px_rgba(15,5,8,0.45)]' : 'bg-transparent'
           }`}
         >
           <div className="wrap flex h-[72px] items-center justify-between">
@@ -69,12 +70,7 @@ export default function Nav() {
               >
                 {getText(hero.talk, language)}
               </button>
-              <button
-                onClick={() => setOpen((o) => !o)}
-                aria-expanded={open}
-                aria-controls="site-menu"
-                className="group relative ms-1 flex h-10 items-center gap-2.5 rounded-full border border-rule bg-plum/40 ps-4 pe-3.5 text-[14px] text-ivory backdrop-blur-sm transition-colors duration-300 hover:border-gold/60 focus-visible:rounded-full"
-              >
+              <CutButton small stock="ivory" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="site-menu" className="ms-2 gap-2.5">
                 <span>{getText(open ? navCopy.close : navCopy.menu, language)}</span>
                 <span className="relative block h-[10px] w-[18px]" aria-hidden="true">
                   <motion.span
@@ -88,7 +84,7 @@ export default function Nav() {
                     transition={{ duration: 0.5, ease: EASE }}
                   />
                 </span>
-              </button>
+              </CutButton>
             </div>
           </div>
         </div>
@@ -100,13 +96,17 @@ export default function Nav() {
             id="site-menu"
             role="dialog"
             aria-modal="true"
-            className="fixed inset-0 z-40 bg-wine"
+            className="stock-dark fixed inset-0 z-40 overflow-hidden"
             initial={{ clipPath: 'inset(0 0 100% 0)' }}
             animate={{ clipPath: 'inset(0 0 0% 0)' }}
             exit={{ clipPath: 'inset(0 0 100% 0)' }}
             transition={{ duration: 0.8, ease: EASE }}
           >
-            <div className="wrap flex h-full flex-col justify-between gap-8 overflow-y-auto pt-24 pb-8 sm:pt-28 sm:pb-10" data-lenis-prevent>
+            <div aria-hidden="true" className="pointer-events-none absolute bottom-[19svh] -end-[42vw] w-[84vw] md:-bottom-[30vh] md:-end-[12vw] md:w-[min(56vw,95svh)]">
+              <Sun className="w-full" />
+              <Cloud id="menu" className="absolute start-[-8%] top-[22%] w-[42%]" />
+            </div>
+            <div className="wrap relative flex h-full flex-col justify-between gap-8 overflow-y-auto pt-24 pb-8 sm:pt-28 sm:pb-10" data-lenis-prevent>
               <nav aria-label="Primary">
                 <ol className="grid gap-y-[clamp(0.1rem,0.8svh,0.5rem)] md:grid-flow-col md:grid-rows-4 md:gap-x-16">
                   {navCopy.items.map((item, i) => (
@@ -130,7 +130,7 @@ export default function Nav() {
               </nav>
 
               <motion.div
-                className="flex flex-wrap items-end justify-between gap-6 border-t border-rule pt-6 text-[14px] text-ink-2"
+                className="flex flex-wrap items-end gap-x-12 gap-y-6 border-t border-rule pt-6 text-[14px] text-ink-2"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1, transition: { delay: 0.5, duration: 0.6 } }}
                 exit={{ opacity: 0, transition: { duration: 0.2 } }}
@@ -138,7 +138,7 @@ export default function Nav() {
                 <a href={`mailto:${common.email}`} className="ink-link text-ivory">
                   {common.email}
                 </a>
-                <div className="flex gap-6">
+                <div className="flex gap-6 text-ivory">
                   <a href={common.linkedInUrl} target="_blank" rel="noopener noreferrer" className="ink-link">LinkedIn</a>
                   <a href={common.githubUrl} target="_blank" rel="noopener noreferrer" className="ink-link">GitHub</a>
                   <a href={common.instagramUrl} target="_blank" rel="noopener noreferrer" className="ink-link">Instagram</a>

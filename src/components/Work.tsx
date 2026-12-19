@@ -9,14 +9,24 @@ import { engineering, workIntro, workStories } from '@/lib/story';
 import Sheet from './Sheet';
 import StudioWall, { STUDIO_TILES } from './StudioWall';
 import { EASE, MaskWords } from './motion/primitives';
+import { Cloud, CutButton, CutLink, Paper, Ripped, Stamp, inkOn, type Stock, type Tear } from './paper/Paper';
 
 const ORDER = ['fed3', 'mutatawi', 'engineering', 'nashm', 'ominidesk-agents'] as const;
+
+// The stock and angle of each sheet in the pile
+const PILE: { stock: Stock; tear: Tear; turn: number }[] = [
+  { stock: 'ivory', tear: 'sheet-a', turn: -0.7 },
+  { stock: 'gold', tear: 'sheet-b', turn: 0.8 },
+  { stock: 'ivory', tear: 'sheet-b', turn: -0.5 },
+  { stock: 'gold', tear: 'sheet-a', turn: 0.6 },
+  { stock: 'ivory', tear: 'sheet-a', turn: -0.6 },
+];
 
 type Open = ProjectCaseStudy | 'engineering' | null;
 
 /**
- * Motion: cards stack. Each project pins and the one before it settles back
- * and dims, like prints being laid on a table.
+ * Motion: torn sheets stack. Each project is laid over the one before it at its own
+ * angle, and the older sheet settles back and dims, like prints piling up on a desk.
  */
 export default function Work() {
   const { language } = useLanguage();
@@ -29,7 +39,8 @@ export default function Work() {
   const labs = projects.filter((p) => p.compactLab);
 
   return (
-    <section id="work" className="relative z-10 bg-plum pt-28 md:pt-40">
+    <section id="work" className="ripped on-velvet z-10 pt-28 md:pt-40">
+      <Ripped stock="velvet" />
       <div className="wrap grid gap-6 md:grid-cols-12">
         <MaskWords as="h2" key={language} text={getText(workIntro.title, language)} className="display text-[clamp(2.6rem,6vw,6rem)] text-ivory md:col-span-8" />
         <p className="max-w-[40ch] self-end text-ink-2 md:col-span-4">{getText(workIntro.body, language)}</p>
@@ -117,7 +128,11 @@ function Card({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start start'] });
-  const mediaScale = useTransform(enter, [0, 1], [1.18, 1]);
+  const { stock, tear, turn } = PILE[i % PILE.length];
+  // The sheet comes in turned and lies down; the print on it settles a moment later
+  const rotate = useTransform(enter, [0, 1], [turn * 9, turn]);
+  const mediaTurn = useTransform(enter, [0.3, 1], [turn < 0 ? 9 : -9, turn < 0 ? 1.4 : -1.4]);
+  const mediaScale = useTransform(enter, [0.3, 1], [1.14, 1]);
   const target = 1 - (n - i) * 0.035;
   const scale = useTransform(progress, [i / n, 1], [1, target]);
   const shade = useTransform(progress, [i / n, Math.min(1, (i + 1) / n)], [0, i === n - 1 ? 0 : 0.55]);
@@ -125,15 +140,19 @@ function Card({
   return (
     <div ref={ref} className="wrap sticky top-0 flex h-[100svh] items-center">
       <motion.article
-        style={{ scale, top: `calc(${i * 22}px)` }}
-        className="relative w-full origin-top overflow-hidden rounded-[22px] bg-wine h-[min(84svh,720px)] md:h-[min(84svh,780px)]"
+        style={{ scale, rotate, top: `calc(${i * 14}px)` }}
+        className={`paper relative h-[min(84svh,720px)] w-full origin-top will-change-transform md:h-[min(82svh,760px)] md:w-[calc(100%-3.5rem)] ${inkOn(stock)}`}
       >
+        <span aria-hidden="true" className={`paper-bg tear-${tear} lift-2`}>
+          <i />
+          <i className={`stock-${stock}`} />
+        </span>
         <div className="flex h-full flex-col md:grid md:grid-cols-12">
           <div data-card-text className="flex flex-col p-5 sm:p-9 md:col-span-5 md:p-10">
-            <div className="flex items-baseline justify-between gap-4 text-[13px] text-ink-3">
-              <span className="tnum">
-                {i + 1} / {n}
-              </span>
+            <div className="flex items-start justify-between gap-4 text-[13px] text-ink-3">
+              <Stamp stock={stock === 'gold' ? 'velvet' : 'gold'} className="h-[62px] w-[52px] -rotate-6">
+                <span className="display tnum text-[26px] leading-none text-gold">{i + 1}</span>
+              </Stamp>
               <span className="text-end">{status}</span>
             </div>
             <h3 id={`card-${id}`} className="display mt-3 text-[clamp(1.8rem,3.2vw,3.2rem)] text-ivory md:mt-5">
@@ -151,23 +170,25 @@ function Card({
               </dl>
             )}
 
-            <button onClick={onOpen} className="mt-4 self-start text-[15px] text-ivory ink-link md:mt-8" aria-describedby={`card-${id}`}>
+            <CutButton small stock="velvet" onClick={onOpen} className="mt-4 self-start md:mt-7" aria-describedby={`card-${id}`}>
               {openLabel}
-            </button>
+            </CutButton>
           </div>
 
           <button
             onClick={onOpen}
             data-cursor={openLabel}
-            className="relative m-3 mt-0 min-h-[200px] flex-1 overflow-hidden rounded-[14px] bg-plum md:col-span-7 md:m-3 md:ms-0 md:min-h-0"
+            className="relative m-4 mt-0 min-h-[200px] flex-1 md:col-span-7 md:m-7 md:ms-0 md:min-h-0"
             aria-label={`${openLabel}: ${title}`}
           >
-            <motion.div style={{ scale: mediaScale }} className="absolute inset-0">
-              {media}
+            <motion.div style={{ scale: mediaScale, rotate: mediaTurn }} className="absolute inset-0">
+              <Paper stock="velvet" tear="card-a" lift={2} className="h-full w-full p-2">
+                <span className="absolute inset-2 block overflow-hidden">{media}</span>
+              </Paper>
             </motion.div>
           </button>
         </div>
-        <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-plum" style={{ opacity: shade }} />
+        <motion.div aria-hidden="true" className={`torn tear-${tear} pointer-events-none absolute -inset-[5px] bg-[#261419]`} style={{ opacity: shade }} />
       </motion.article>
     </div>
   );
@@ -180,15 +201,16 @@ function Media({ project, language }: { project: ProjectCaseStudy; language: Lan
   if (!img) return null;
   const host = project.liveUrl ? new URL(project.liveUrl).host.replace(/^www\./, '') : '';
   return (
-    <div className="absolute inset-0 flex items-center justify-center bg-[#1b1517] p-[5%]">
-      <div className="w-full overflow-hidden rounded-[10px] border border-rule bg-plum shadow-[0_30px_60px_rgba(0,0,0,0.45)]">
-        <div className="flex h-8 items-center gap-3 border-b border-rule px-3" dir="ltr">
+    <div className="absolute inset-0 flex items-center justify-center overflow-hidden p-[5%]">
+      <Cloud id={`media-${project.id}`} className="absolute -end-[8%] -top-[6%] w-[44%]" />
+      <div className="relative w-full border-[6px] border-fibre bg-fibre shadow-[0_18px_24px_rgba(15,5,8,0.5)]">
+        <div className="flex h-8 items-center gap-3 px-3" dir="ltr">
           <span className="flex gap-1.5" aria-hidden="true">
-            <span className="h-2 w-2 rounded-full bg-ink-3/50" />
-            <span className="h-2 w-2 rounded-full bg-ink-3/50" />
-            <span className="h-2 w-2 rounded-full bg-ink-3/50" />
+            <span className="h-2 w-2 rounded-full bg-ink/30" />
+            <span className="h-2 w-2 rounded-full bg-ink/30" />
+            <span className="h-2 w-2 rounded-full bg-ink/30" />
           </span>
-          {host && <span className="mx-auto rounded-full bg-wine px-4 py-0.5 text-[11px] text-ink-3">{host}</span>}
+          {host && <span className="mx-auto px-4 py-0.5 text-[12px] font-medium text-ink">{host}</span>}
         </div>
         <div className="relative aspect-[16/10]">
           <Image src={img.src} alt={getText(img.caption, language)} fill sizes="(max-width: 768px) 100vw, 55vw" className="object-cover object-top" />
@@ -215,15 +237,15 @@ function DeskMock({ language }: { language: Language }) {
         ['Layan', 'My order arrived missing one item', 'Ticket opened'],
       ];
   return (
-    <div className="absolute inset-0 flex items-center justify-center bg-[#1b1517] p-[6%]">
-      <div className="w-full max-w-[560px] overflow-hidden rounded-[12px] border border-rule bg-plum text-start">
+    <div className="absolute inset-0 flex items-center justify-center p-[6%]">
+      <Paper tear="card-b" lift={2} className="w-full max-w-[560px] -rotate-1 text-start">
         <div className="flex items-center justify-between border-b border-rule px-5 py-3 text-[13px] text-ink-3">
           <span>{ar ? 'طابور واتساب' : 'WhatsApp queue'}</span>
           <span className="tnum">4</span>
         </div>
         {rows.map(([who, msg, state], i) => (
           <div key={i} className="grid grid-cols-[2.25rem_1fr] gap-3 border-b border-rule px-5 py-4 last:border-0">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-velvet text-[13px] text-ivory">{who.slice(0, 1)}</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-leaf text-[13px] font-semibold text-ink">{who.slice(0, 1)}</span>
             <div className="min-w-0">
               <div className="flex justify-between gap-3 text-[14px]">
                 <span className="text-ivory">{who}</span>
@@ -233,7 +255,7 @@ function DeskMock({ language }: { language: Language }) {
             </div>
           </div>
         ))}
-      </div>
+      </Paper>
     </div>
   );
 }
@@ -278,7 +300,7 @@ function ProjectStory({ project, language }: { project: ProjectCaseStudy; langua
 
       {project.images.length > 0 && (
         <div className="mt-10">
-          <div className="relative aspect-[16/9] overflow-hidden rounded-[12px] bg-plum">
+          <div className="relative aspect-[16/9] overflow-hidden border-[6px] border-fibre bg-velvet shadow-[0_10px_16px_rgba(15,5,8,0.3)]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={shot}
@@ -308,7 +330,7 @@ function ProjectStory({ project, language }: { project: ProjectCaseStudy; langua
                     onClick={() => setShot(i)}
                     aria-label={getText(img.caption, language)}
                     aria-pressed={i === shot}
-                    className={`relative h-12 w-16 overflow-hidden rounded-[6px] transition-opacity ${i === shot ? 'opacity-100 ring-1 ring-gold' : 'opacity-45 hover:opacity-80'}`}
+                    className={`relative h-12 w-16 overflow-hidden transition-opacity ${i === shot ? 'opacity-100 ring-2 ring-ink' : 'opacity-45 hover:opacity-80'}`}
                   >
                     <Image src={img.src} alt="" fill sizes="64px" className="object-cover" />
                   </button>
@@ -350,14 +372,14 @@ function ProjectStory({ project, language }: { project: ProjectCaseStudy; langua
         </p>
         <div className="flex gap-3">
           {project.liveUrl && (
-            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="h-12 rounded-full bg-gold px-6 text-[15px] font-medium leading-[3rem] text-plum transition-colors hover:bg-ivory">
+            <CutLink small href={project.liveUrl} target="_blank" rel="noopener noreferrer">
               {getText(uiText.cta.liveSite, language)}
-            </a>
+            </CutLink>
           )}
           {project.repoUrl && (
-            <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" className="h-12 rounded-full border border-rule px-6 text-[15px] leading-[3rem] text-ivory transition-colors hover:border-gold">
+            <CutLink small href={project.repoUrl} target="_blank" rel="noopener noreferrer" stock="velvet">
               {getText(uiText.cta.sourceRepo, language)}
-            </a>
+            </CutLink>
           )}
         </div>
       </div>
@@ -379,7 +401,7 @@ function Chapters({ chapters, language }: { chapters: NonNullable<(typeof workSt
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 0.7, ease: EASE }}
           >
-            <span aria-hidden="true" className="absolute -start-[calc(1.5rem+4.5px)] top-[7px] h-2 w-2 rounded-full bg-gold md:-start-[calc(2.5rem+4.5px)]" />
+            <span aria-hidden="true" className="absolute -start-[calc(1.5rem+4.5px)] top-[7px] h-2 w-2 rounded-full bg-leaf ring-1 ring-ink md:-start-[calc(2.5rem+4.5px)]" />
             <p className="text-[13px] text-gold">{getText(c.when, language)}</p>
             <h4 className="mt-1 text-[1.2rem] font-medium text-ivory">{getText(c.title, language)}</h4>
             <p className="mt-2 max-w-[66ch] leading-relaxed text-ink-2">{getText(c.body, language)}</p>
@@ -405,7 +427,7 @@ function EngineeringStory({ language }: { language: Language }) {
           {STUDIO_TILES.flat().map((tile, i) => (
             <motion.figure
               key={tile.src}
-              className="mb-3 break-inside-avoid overflow-hidden rounded-[10px] border border-rule bg-plum"
+              className="mb-3 break-inside-avoid overflow-hidden bg-fibre p-1.5 shadow-[0_6px_9px_rgba(15,5,8,0.3)]"
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
@@ -429,7 +451,7 @@ function EngineeringStory({ language }: { language: Language }) {
               <p className="text-[14px] text-gold">{getText(g.name, language)}</p>
               <p className="mt-2 flex flex-wrap gap-2" dir="ltr">
                 {g.items.map((it) => (
-                  <span key={it} className="rounded-full border border-rule px-3 py-1 text-[13px] text-ink-2">{it}</span>
+                  <span key={it} className="border border-rule bg-fibre/60 px-3 py-1 text-[13px] text-ink-2">{it}</span>
                 ))}
               </p>
             </div>
@@ -471,7 +493,7 @@ function EngineeringStory({ language }: { language: Language }) {
         </section>
         <section>
           <h3 className="text-[13px] text-gold">{getText(engineering.treeTitle, language)}</h3>
-          <ul className="mt-4 divide-y divide-rule overflow-hidden rounded-[10px] border border-rule bg-plum">
+          <ul className="mt-4 divide-y divide-rule bg-fibre shadow-[0_6px_9px_rgba(15,5,8,0.25)]">
             {engineering.tree.map(([file, what]) => (
               <li key={file} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-4 py-2.5">
                 <span className="font-mono text-[13px] text-ivory" dir="ltr">{file}</span>
@@ -487,7 +509,7 @@ function EngineeringStory({ language }: { language: Language }) {
         <p className="mt-3 max-w-[66ch] leading-relaxed text-ink-2">{getText(engineering.studio, language)}</p>
         <div className="mt-8 flex gap-4 overflow-hidden">
           {['/motion/binary-search-cover.png', '/motion/it-after-ai-cover.png', '/motion/abuzaid-reel1-cover.png', '/motion/fed3-reel3-cover.png'].map((src) => (
-            <div key={src} className="relative aspect-[9/16] w-[24%] max-w-[180px] shrink-0 overflow-hidden rounded-[8px]">
+            <div key={src} className="relative aspect-[9/16] w-[24%] max-w-[180px] shrink-0 overflow-hidden border-4 border-fibre shadow-[0_6px_9px_rgba(15,5,8,0.3)]">
               <Image src={src} alt="" fill sizes="180px" className="object-cover" />
             </div>
           ))}

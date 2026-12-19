@@ -1,11 +1,14 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useInView } from 'framer-motion';
 import { useLanguage } from '@/context/LanguageContext';
 import type { Language } from '@/lib/content';
 import type { MethodArtKind } from '@/lib/story';
-import { EASE, OnScreenContext, useLoop, useOnScreen } from './motion/primitives';
+import { EASE, OnScreenContext, useLoop, useOnScreen, useReducedMotion } from './motion/primitives';
+import { Paper, type Tear } from './paper/Paper';
+
+const SHEET: Record<MethodArtKind, Tear> = { listen: 'sheet-a', map: 'sheet-b', ship: 'sheet-a', handover: 'sheet-b' };
 
 type L = { en: string; ar: string };
 const t = (v: L, lang: Language) => v[lang];
@@ -23,13 +26,15 @@ export default function MethodArt({ kind }: { kind: MethodArtKind }) {
   const { language } = useLanguage();
 
   return (
-    <div ref={ref} className="relative h-full w-full overflow-hidden rounded-[6px] border border-rule bg-plum/70 p-[clamp(1.1rem,2vw,1.75rem)]">
+    <div ref={ref} className="h-full w-full">
+      <Paper tear={SHEET[kind]} lift={2} className="h-full w-full p-[clamp(1.1rem,2vw,1.75rem)]">
       <OnScreenContext.Provider value={onScreen}>
         {kind === 'listen' && <Listen play={play} lang={language} />}
         {kind === 'map' && <PlatformMap play={play} lang={language} />}
         {kind === 'ship' && <Versions play={play} lang={language} />}
         {kind === 'handover' && <Handover play={play} lang={language} />}
       </OnScreenContext.Provider>
+      </Paper>
     </div>
   );
 }
@@ -52,9 +57,9 @@ function Listen({ play, lang }: { play: boolean; lang: Language }) {
             return (
               <motion.span
                 key={i}
-                className={`aspect-square rounded-full border ${hit ? 'border-gold' : 'border-ink-3/50'}`}
-                initial={{ scale: 0.4, opacity: 0, backgroundColor: 'rgba(207,167,102,0)' }}
-                animate={play ? { scale: 1, opacity: 1, backgroundColor: hit ? 'rgba(207,167,102,1)' : 'rgba(207,167,102,0)' } : undefined}
+                className={`aspect-square rounded-full border ${hit ? 'border-leaf shadow-[0_2px_3px_rgba(15,5,8,0.4)]' : 'border-ink-3/60'}`}
+                initial={{ scale: 2.4, opacity: 0, backgroundColor: 'rgba(207,167,105,0)' }}
+                animate={play ? { scale: 1, opacity: 1, backgroundColor: hit ? 'rgba(207,167,105,1)' : 'rgba(207,167,105,0)' } : undefined}
                 transition={{ duration: 0.45, ease: EASE, delay: 0.15 + i * 0.035 + (hit ? 0.5 : 0) }}
               />
             );
@@ -97,11 +102,11 @@ function TermsPhone({ play, lang }: { play: boolean; lang: Language }) {
               <span key={i} className="block h-[3px] rounded-full bg-ink-3/45" style={{ width: `${w}%` }} />
             ))}
           </motion.div>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0f0b0c] to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-velvet to-transparent" />
         </div>
         <div className="absolute inset-x-[8%] bottom-[6%]">
           <motion.div
-            className="relative rounded-full bg-gold py-[6px] text-center text-[10px] font-semibold text-plum"
+            className="relative rounded-full bg-leaf py-[6px] text-center text-[10px] font-semibold text-ink"
             animate={loop ? { scale: [1, 1, 0.9, 1] } : undefined}
             transition={{ duration: 3.8, times: [0, 0.82, 0.88, 1], repeat: Infinity, delay: 1 }}
           >
@@ -109,7 +114,7 @@ function TermsPhone({ play, lang }: { play: boolean; lang: Language }) {
           </motion.div>
           {/* the tap */}
           <motion.span
-            className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-rose"
+            className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-fibre"
             initial={{ opacity: 0, scale: 0.3 }}
             animate={loop ? { opacity: [0, 0, 1, 0], scale: [0.3, 0.3, 0.8, 1.9] } : undefined}
             transition={{ duration: 3.8, times: [0, 0.82, 0.88, 1], repeat: Infinity, delay: 1 }}
@@ -144,7 +149,15 @@ function Stat({ play, value, children }: { play: boolean; value: string; childre
       animate={play ? { opacity: 1, y: 0 } : undefined}
       transition={{ duration: 0.7, ease: EASE, delay: 1.5 }}
     >
-      <span className="display tnum shrink-0 text-[clamp(2.6rem,4vw,3.6rem)] leading-none text-gold">{value}</span>
+      <span className="display tnum shrink-0 text-[clamp(2.6rem,4vw,3.6rem)] leading-none text-ivory">
+        {/* Bodoni draws its slash as a hairline that disappears on paper */}
+        {value.split('/').map((part, i) => (
+          <span key={i}>
+            {i > 0 && <span className="mx-[0.06em] font-sans text-[0.82em] font-light">/</span>}
+            {part}
+          </span>
+        ))}
+      </span>
       <span className="max-w-[28ch] text-[15px] leading-snug text-ivory">{children}</span>
     </motion.div>
   );
@@ -162,7 +175,7 @@ function Evidence({ play, lang, rows, compact }: { play: boolean; lang: Language
           animate={play ? { opacity: 1 } : undefined}
           transition={{ duration: 0.6, delay: 1.9 + i * 0.2 }}
         >
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose/15 text-rose" aria-hidden="true">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-leaf text-ink" aria-hidden="true">
             <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
               <path d={ICONS[row.icon]} />
             </svg>
@@ -178,13 +191,13 @@ function Evidence({ play, lang, rows, compact }: { play: boolean; lang: Language
 function PhoneFrame({ play, lang, children, className = '' }: { play: boolean; lang: Language; children: React.ReactNode; className?: string }) {
   return (
     <motion.div
-      className={`relative w-[clamp(92px,10vw,142px)] shrink-0 ${className}`}
-      initial={{ opacity: 0, y: 30, rotate: 0 }}
-      animate={play ? { opacity: 1, y: 0, rotate: lang === 'ar' ? -4 : 4 } : undefined}
+      className={`relative w-[76px] shrink-0 md:w-[clamp(92px,10vw,142px)] ${className}`}
+      initial={{ opacity: 0, y: 70, rotate: -12, scale: 1.12 }}
+      animate={play ? { opacity: 1, y: 0, scale: 1, rotate: lang === 'ar' ? -4 : 4 } : undefined}
       transition={{ duration: 1, ease: EASE, delay: 0.4 }}
       aria-hidden="true"
     >
-      <div className="relative aspect-[9/18.5] overflow-hidden rounded-[20px] border border-ivory/35 bg-[#0f0b0c] p-[7%] shadow-[0_30px_50px_-20px_rgba(0,0,0,0.8)]">
+      <div className="on-velvet stock-velvet relative aspect-[9/18.5] overflow-hidden rounded-[22px] border-[5px] border-fibre p-[7%] shadow-[0_12px_16px_rgba(15,5,8,0.45)]">
         {children}
       </div>
     </motion.div>
@@ -209,7 +222,7 @@ function Tap() {
   return (
     <motion.span
       aria-hidden="true"
-      className="pointer-events-none absolute left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-rose"
+      className="pointer-events-none absolute left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-fibre"
       initial={{ opacity: 0, scale: 0.3 }}
       animate={{ opacity: [0, 1, 0], scale: [0.3, 0.8, 1.8] }}
       transition={{ duration: 0.9, ease: 'easeOut', delay: 0.15 }}
@@ -347,9 +360,9 @@ function DoorMap({ play, lang, active }: { play: boolean; lang: Language; active
               key={`${i}-${d}`}
               d={d}
               fill="none"
-              stroke="var(--gold)"
-              strokeOpacity={i === 0 || i === active + 1 ? 1 : 0.4}
-              strokeWidth={i === active + 1 ? 1.6 : 1.1}
+              stroke="var(--ink)"
+              strokeOpacity={i === 0 || i === active + 1 ? 1 : 0.35}
+              strokeWidth={i === active + 1 ? 2.6 : 1.4}
               initial={{ pathLength: 0 }}
               animate={play ? { pathLength: 1 } : undefined}
               transition={{ duration: i === 0 ? 0.6 : 0.8, ease: EASE, delay: i === 0 ? 0.3 : 1 + (i - 1) * 0.12 }}
@@ -362,7 +375,7 @@ function DoorMap({ play, lang, active }: { play: boolean; lang: Language; active
         <motion.span
           key={`dot-${active}-${travel}`}
           aria-hidden="true"
-          className="absolute left-0 top-0 h-2 w-2 rounded-full bg-rose shadow-[0_0_0_4px_rgba(224,112,127,0.2)]"
+          className="absolute left-0 top-0 h-3 w-3 rounded-full bg-leaf shadow-[0_0_0_3px_#341d23,0_4px_5px_rgba(15,5,8,0.5)]"
           style={{ offsetPath: `path("${travel}")`, offsetRotate: '0deg' }}
           initial={{ offsetDistance: '0%', opacity: 0 }}
           animate={{ offsetDistance: '100%', opacity: [0, 1, 1, 0] }}
@@ -414,14 +427,18 @@ function Node({
   return (
     <motion.div
       ref={ref}
-      className={`relative rounded-[4px] border px-2.5 py-1.5 text-[13.5px] leading-tight transition-colors duration-300 ${
-        strong ? 'border-gold bg-wine' : on ? 'border-gold/80 bg-gold/10' : 'border-rule bg-plum'
-      }`}
-      initial={{ opacity: 0, scale: 0.9 }}
+      className="relative text-[13.5px] leading-tight"
+      initial={{ opacity: 0, scale: 1.5 }}
       animate={play ? { opacity: 1, scale: 1 } : undefined}
-      transition={{ duration: 0.5, ease: EASE, delay }}
+      transition={{ duration: 0.3, ease: 'easeIn', delay }}
     >
-      {children}
+      <Paper
+        stock={strong ? 'velvet' : on ? 'gold' : 'ivory'}
+        tear={strong ? 'chip-a' : 'chip-b'}
+        className={`px-3 py-2 transition-transform duration-300 ${on ? '-translate-y-0.5 -rotate-1 scale-[1.04]' : ''}`}
+      >
+        {children}
+      </Paper>
     </motion.div>
   );
 }
@@ -463,7 +480,7 @@ function Versions({ play, lang }: { play: boolean; lang: Language }) {
                 <span
                   aria-hidden="true"
                   className={`absolute -start-6 top-[4px] h-[11px] w-[11px] rounded-full border transition-colors duration-300 ${
-                    s.next ? 'border-dashed border-gold bg-plum' : on ? 'border-rose bg-rose' : 'border-gold bg-gold'
+                    s.next ? 'border-dashed border-ink bg-fibre' : on ? 'border-ink bg-ink' : 'border-ink bg-leaf'
                   }`}
                 />
                 <span className={`tnum block text-[13px] transition-colors duration-300 ${on ? 'text-rose' : 'text-gold'}`}>{t(s.tag, lang)}</span>
@@ -483,7 +500,7 @@ function Versions({ play, lang }: { play: boolean; lang: Language }) {
           transition={{ duration: 1, ease: EASE, delay: 0.5 }}
           aria-hidden="true"
         >
-          <div className="overflow-hidden rounded-[8px] border border-ivory/25 bg-[#0f0b0c] shadow-[0_30px_50px_-20px_rgba(0,0,0,0.8)]">
+          <Paper stock="velvet" tear="card-c" lift={2} className="p-[7px]">
             <div className="flex items-center gap-1.5 border-b border-ivory/10 px-2.5 py-1.5" dir="ltr">
               {[0, 1, 2].map((k) => (
                 <span key={k} className="h-1.5 w-1.5 rounded-full bg-ivory/20" />
@@ -507,7 +524,7 @@ function Versions({ play, lang }: { play: boolean; lang: Language }) {
                 </motion.div>
               </AnimatePresence>
             </div>
-          </div>
+          </Paper>
         </motion.div>
       </div>
       <Stat play={play} value={t({ en: '2 days', ar: 'يومان' }, lang)}>
@@ -548,15 +565,15 @@ function ScreenPrototype({ lang }: { lang: Language }) {
 /** Version 1.0: the 3D mountain with video stations along a trail */
 function ScreenMountain({ lang }: { lang: Language }) {
   return (
-    <div className="relative h-full overflow-hidden bg-gradient-to-b from-[#2a1c22] to-[#120d0f]">
+    <div className="relative h-full overflow-hidden stock-dark">
       <p className="absolute start-[6%] top-[8%] max-w-[55%] text-[10px] font-semibold leading-tight text-ivory">
         {t({ en: 'Climb to take back your privacy', ar: 'اصعد لتستعيد خصوصيتك' }, lang)}
       </p>
       <svg viewBox="0 0 200 138" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-[78%] w-full">
-        <path d="M0 138 L0 104 L38 70 L62 84 L104 30 L130 56 L150 44 L200 92 L200 138 Z" fill="#2b2024" />
-        <path d="M0 138 L0 118 L30 100 L70 112 L112 72 L150 98 L200 110 L200 138 Z" fill="#1d1518" />
-        <path d="M104 30 L96 40 L104 37 L110 44 L114 40 Z" fill="#eee7df" fillOpacity="0.55" />
-        <path d="M22 122 C60 108 70 96 98 82 S140 64 150 50" fill="none" stroke="#cfa766" strokeWidth="1" strokeDasharray="2 3" />
+        <path d="M0 138 L0 104 L38 70 L62 84 L104 30 L130 56 L150 44 L200 92 L200 138 Z" fill="#6b4a4f" />
+        <path d="M0 138 L0 118 L30 100 L70 112 L112 72 L150 98 L200 110 L200 138 Z" fill="#cfa769" />
+        <path d="M104 30 L96 40 L104 37 L110 44 L114 40 Z" fill="#fbf7ef" />
+        <path d="M22 122 C60 108 70 96 98 82 S140 64 150 50" fill="none" stroke="#341d23" strokeWidth="1.6" strokeDasharray="3 3" />
         {[
           [44, 106],
           [98, 82],
@@ -567,7 +584,7 @@ function ScreenMountain({ lang }: { lang: Language }) {
             cx={x}
             cy={y}
             r="3.2"
-            fill="#cfa766"
+            fill="#fbf7ef" stroke="#341d23"
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.3 + k * 0.25, duration: 0.4, ease: EASE }}
@@ -601,7 +618,7 @@ function ScreenDoors({ lang }: { lang: Language }) {
         ))}
       </div>
       <motion.div
-        className="absolute bottom-[7%] end-[6%] w-[46%] rounded-[6px] border border-gold/50 bg-wine p-[4%] shadow-[0_12px_24px_-8px_rgba(0,0,0,0.7)]"
+        className="absolute bottom-[7%] end-[6%] w-[46%] on-ivory stock-ivory p-[4%] shadow-[0_8px_12px_rgba(15,5,8,0.5)]"
         initial={{ opacity: 0, y: 14, rotate: 0 }}
         animate={{ opacity: 1, y: 0, rotate: lang === 'ar' ? 3 : -3 }}
         transition={{ delay: 0.7, duration: 0.6, ease: EASE }}
@@ -664,12 +681,13 @@ function CloudWindow({ play, lang }: { play: boolean; lang: Language }) {
   const each = 0.42;
   return (
     <motion.div
-      className="w-full overflow-hidden rounded-[8px] border border-ivory/25 bg-[#0f0b0c] shadow-[0_30px_50px_-20px_rgba(0,0,0,0.8)]"
-      initial={{ opacity: 0, y: 24 }}
-      animate={play ? { opacity: 1, y: 0 } : undefined}
+      className="w-full"
+      initial={{ opacity: 0, y: 60, rotate: 5, scale: 1.08 }}
+      animate={play ? { opacity: 1, y: 0, rotate: -0.8, scale: 1 } : undefined}
       transition={{ duration: 1, ease: EASE, delay: 0.2 }}
       aria-hidden="true"
     >
+      <Paper stock="velvet" tear="card-a" lift={2} className="p-[7px]">
       <div className="flex items-center gap-2 border-b border-ivory/10 px-3 py-2">
         <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-gold" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4.5 12a3 3 0 0 1-.4-6A4 4 0 0 1 11.8 5a3.5 3.5 0 0 1 .2 7z" />
@@ -707,8 +725,8 @@ function CloudWindow({ play, lang }: { play: boolean; lang: Language }) {
               transition={{ duration: 0.45, ease: EASE, delay: start + i * each }}
             >
               <span
-                className={`flex h-[18px] w-[15px] shrink-0 items-end justify-center rounded-[2px] pb-[2px] text-[5.5px] font-bold uppercase text-plum ${
-                  f.kind === 'pdf' ? 'bg-rose' : 'bg-gold'
+                className={`flex h-[18px] w-[15px] shrink-0 items-end justify-center rounded-[2px] pb-[2px] text-[5.5px] font-bold uppercase text-ink ${
+                  f.kind === 'pdf' ? 'bg-rose' : 'bg-leaf'
                 }`}
               >
                 {f.kind}
@@ -742,6 +760,7 @@ function CloudWindow({ play, lang }: { play: boolean; lang: Language }) {
           </li>
         </ul>
       </div>
+      </Paper>
     </motion.div>
   );
 }

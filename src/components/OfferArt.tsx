@@ -2,11 +2,12 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useLanguage } from '@/context/LanguageContext';
 import type { Language } from '@/lib/content';
 import type { OfferKind } from '@/lib/story';
-import { EASE, OnScreenContext, useLoop, useOnScreen } from './motion/primitives';
+import { EASE, OnScreenContext, useLoop, useOnScreen, useReducedMotion } from './motion/primitives';
+import { Cloud, Paper, Sun, Tape, type Stock, type Tear } from './paper/Paper';
 
 type L = { en: string; ar: string };
 const t = (v: L, lang: Language) => v[lang];
@@ -23,7 +24,7 @@ export default function OfferArt({ kind, play = true }: { kind: OfferKind; play?
   const on = Boolean(play || reduce);
   return (
     <Stage>
-      <div aria-hidden="true" className="absolute inset-[-10%] rounded-full bg-[radial-gradient(closest-side,rgba(224,112,127,0.16),transparent)]" />
+      <Backdrop play={on} kind={kind} />
       {kind === 'build' && <BuildScene play={on} lang={language} />}
       {kind === 'automate' && <AutomateScene play={on} lang={language} />}
       {kind === 'motion' && <MotionScene play={on} lang={language} />}
@@ -71,30 +72,67 @@ function useStep(n: number, ms: number, play: boolean, still = 0) {
   return reduce ? still : i;
 }
 
-/** Enters once: rises and fades in. */
+/** Laid on the desk by hand: drops from just above it with a little turn, then lies flat. */
 function Rise({
   play,
   delay = 0,
+  turn = 0,
   className = '',
   style,
   children,
 }: {
   play: boolean;
   delay?: number;
+  /** resting angle, degrees */
+  turn?: number;
   className?: string;
   style?: React.CSSProperties;
   children: React.ReactNode;
 }) {
+  const off = { opacity: 0, y: 70, rotate: turn + (turn > 0 ? 12 : -12), scale: 1.12 };
   return (
     <motion.div
       className={`absolute ${className}`}
       style={style}
-      initial={{ opacity: 0, y: 22 }}
-      animate={play ? { opacity: 1, y: 0 } : { opacity: 0, y: 22 }}
-      transition={{ duration: 0.9, ease: EASE, delay }}
+      initial={off}
+      animate={play ? { opacity: 1, y: 0, rotate: turn, scale: 1 } : off}
+      transition={{ duration: 0.8, ease: EASE, delay, opacity: { duration: 0.15, delay } }}
     >
       {children}
     </motion.div>
+  );
+}
+
+/** The sun and cloud every scene is pasted on. */
+function Backdrop({ play, kind }: { play: boolean; kind: OfferKind }) {
+  return (
+    <>
+      <motion.div
+        className="absolute -inset-[26px]"
+        initial={{ scale: 0.5, opacity: 0 }}
+        animate={play ? { scale: 1, opacity: 1 } : undefined}
+        transition={{ duration: 1.1, ease: EASE }}
+      >
+        <Sun className="w-full" ring="#a87a36" />
+      </motion.div>
+      <motion.div
+        className="absolute -right-[46px] -top-[14px] w-[190px]"
+        initial={{ x: 140, opacity: 0 }}
+        animate={play ? { x: 0, opacity: 1 } : undefined}
+        transition={{ duration: 1.3, ease: EASE, delay: 0.15 }}
+      >
+        <Cloud id={`offer-${kind}`} className="w-full" />
+      </motion.div>
+    </>
+  );
+}
+
+/** A window or device cut from paper. */
+function Cut({ stock = 'velvet', tear = 'card-a', className = '', style, children }: { stock?: Stock; tear?: Tear; className?: string; style?: React.CSSProperties; children: React.ReactNode }) {
+  return (
+    <Paper stock={stock} tear={tear} lift={2} className={className} style={style}>
+      {children}
+    </Paper>
   );
 }
 
@@ -151,8 +189,8 @@ function BuildScene({ play, lang }: { play: boolean; lang: Language }) {
   return (
     <>
       {/* desktop browser */}
-      <Rise play={play} delay={0.1} className="left-[6px] top-[40px] w-[376px]">
-        <div className="overflow-hidden rounded-[10px] border border-ivory/25 bg-[#0f0b0c] shadow-[0_40px_60px_-24px_rgba(0,0,0,0.85)]">
+      <Rise play={play} delay={0.1} turn={-2} className="left-[-6px] top-[40px] w-[376px]">
+        <Cut tear="card-a" className="p-[7px]">
           <div className="flex h-[26px] items-center gap-1.5 border-b border-ivory/10 px-2.5" dir="ltr">
             {[0, 1, 2].map((k) => (
               <span key={k} className="h-[7px] w-[7px] rounded-full bg-ivory/20" />
@@ -184,13 +222,13 @@ function BuildScene({ play, lang }: { play: boolean; lang: Language }) {
               </motion.div>
             </AnimatePresence>
           </div>
-        </div>
+        </Cut>
       </Rise>
 
       {/* the same site on a phone */}
       <Rise play={play} delay={0.45} className="left-[332px] top-[150px] w-[132px]">
         <motion.div
-          className="relative rounded-[24px] border border-ivory/35 bg-[#0f0b0c] p-[5px] shadow-[0_40px_50px_-20px_rgba(0,0,0,0.9)]"
+          className="relative rounded-[26px] border-[5px] border-fibre bg-ink p-[5px] shadow-[0_18px_22px_rgba(15,5,8,0.5)]"
           animate={play ? { rotate: lang === 'ar' ? -3 : 3 } : undefined}
           transition={{ duration: 1, ease: EASE, delay: 0.5 }}
         >
@@ -203,10 +241,10 @@ function BuildScene({ play, lang }: { play: boolean; lang: Language }) {
             <span className="absolute left-1/2 top-[5px] h-[5px] w-[34px] -translate-x-1/2 rounded-full bg-black/80" />
           </div>
           <motion.span
-            className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-rose text-plum shadow-[0_0_0_4px_rgba(21,16,18,1)]"
-            initial={{ scale: 0 }}
-            animate={play ? { scale: 1 } : undefined}
-            transition={{ duration: 0.5, ease: EASE, delay: 1.2 }}
+            className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-leaf text-ink shadow-[0_0_0_4px_#fbf7ef,0_6px_8px_rgba(15,5,8,0.5)]"
+            initial={{ scale: 2.4, opacity: 0, rotate: -30 }}
+            animate={play ? { scale: 1, opacity: 1, rotate: 0 } : undefined}
+            transition={{ duration: 0.28, ease: 'easeIn', delay: 1.2 }}
           >
             <Icon d={I.check} className="h-3.5 w-3.5" stroke={2.2} />
           </motion.span>
@@ -214,8 +252,8 @@ function BuildScene({ play, lang }: { play: boolean; lang: Language }) {
       </Rise>
 
       {/* project card */}
-      <Rise play={play} delay={0.8} className="left-[6px] top-[322px] w-[304px]">
-        <div className="relative rounded-[10px] border border-rule bg-wine/95 p-3 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.8)]">
+      <Rise play={play} delay={0.8} turn={1.4} className="left-[6px] top-[330px] w-[304px]">
+        <Cut stock="ivory" tear="card-b" className="p-3">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={site.url} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.35 }}>
               <p className="pe-[96px] text-[13px] font-medium text-ivory">{t(site.name, lang)}</p>
@@ -233,7 +271,7 @@ function BuildScene({ play, lang }: { play: boolean; lang: Language }) {
           <div className="absolute end-3 top-3">
             <LangSwitch play={play} />
           </div>
-        </div>
+        </Cut>
       </Rise>
     </>
   );
@@ -242,20 +280,20 @@ function BuildScene({ play, lang }: { play: boolean; lang: Language }) {
 function LangSwitch({ play }: { play: boolean }) {
   const ar = useStep(2, 2300, play, 0) === 1;
   return (
-    <div className="relative flex h-[28px] w-[86px] items-center rounded-full border border-ivory/20 bg-[#0f0b0c] p-[3px] text-[10.5px]" dir="ltr">
-      <motion.span className="absolute top-[3px] h-[20px] w-[39px] rounded-full bg-gold" animate={{ left: ar ? 42 : 3 }} transition={{ duration: 0.45, ease: EASE }} />
-      <span className={`relative z-10 w-1/2 text-center transition-colors ${ar ? 'text-ink-2' : 'text-plum'}`}>EN</span>
-      <span className={`relative z-10 w-1/2 text-center transition-colors ${ar ? 'text-plum' : 'text-ink-2'}`}>ع</span>
+    <div className="relative flex h-[28px] w-[86px] items-center rounded-full bg-ink p-[3px] text-[10.5px]" dir="ltr">
+      <motion.span className="absolute top-[3px] h-[20px] w-[39px] rounded-full bg-leaf" animate={{ left: ar ? 42 : 3 }} transition={{ duration: 0.45, ease: EASE }} />
+      <span className={`relative z-10 w-1/2 text-center transition-colors ${ar ? 'text-fibre' : 'text-ink'}`}>EN</span>
+      <span className={`relative z-10 w-1/2 text-center transition-colors ${ar ? 'text-ink' : 'text-fibre'}`}>ع</span>
       {play && (
         <motion.svg
           key={String(ar)}
           viewBox="0 0 16 16"
-          className="absolute h-5 w-5 text-gold drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]"
+          className="absolute h-5 w-5 text-fibre drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]"
           initial={{ left: ar ? 20 : 62, top: 30, scale: 1 }}
           animate={{ left: ar ? 58 : 18, top: [30, 12, 12], scale: [1, 1, 0.82, 1] }}
           transition={{ duration: 0.9, ease: EASE }}
         >
-          <path d="M3 2v11l3-3 2 4.5 1.8-.8-2-4.4H12z" fill="currentColor" stroke="#151012" strokeWidth="0.8" strokeLinejoin="round" />
+          <path d="M3 2v11l3-3 2 4.5 1.8-.8-2-4.4H12z" fill="currentColor" stroke="#341d23" strokeWidth="1" strokeLinejoin="round" />
         </motion.svg>
       )}
     </div>
@@ -299,11 +337,11 @@ function AutomateScene({ play, lang }: { play: boolean; lang: Language }) {
   const c = CONVOS[i];
   return (
     <>
-      <Rise play={play} delay={0.1} className="left-[6px] top-[28px] w-[468px]">
-        <div className="overflow-hidden rounded-[10px] border border-ivory/25 bg-[#0f0b0c] shadow-[0_40px_60px_-24px_rgba(0,0,0,0.85)]">
+      <Rise play={play} delay={0.1} turn={-1} className="left-[6px] top-[28px] w-[468px]">
+        <Cut tear="card-c" className="p-[7px]">
           {/* title bar */}
           <div className="flex h-[30px] items-center gap-2 border-b border-ivory/10 px-3">
-            <span className="flex h-[16px] w-[16px] items-center justify-center rounded-[4px] bg-gold text-[9px] font-bold text-plum">O</span>
+            <span className="flex h-[16px] w-[16px] items-center justify-center rounded-[4px] bg-leaf text-[9px] font-bold text-ink">O</span>
             <span className="text-[11px] text-ivory">Omini Desk</span>
             <span className="text-[10px] text-ink-3">{t({ en: 'Inbox', ar: 'صندوق الوارد' }, lang)}</span>
             <span className="ms-auto rounded-full bg-gold/12 px-2 py-[2px] text-[9px] text-gold">{t({ en: '3 channels, 1 inbox', ar: '3 قنوات، صندوق واحد' }, lang)}</span>
@@ -320,7 +358,7 @@ function AutomateScene({ play, lang }: { play: boolean; lang: Language }) {
                     className={`relative mb-1 rounded-[7px] border px-2 py-[7px] transition-colors duration-300 ${on ? 'border-gold/50 bg-gold/10' : 'border-transparent'}`}
                   >
                     <div className="flex items-center gap-1.5">
-                      <span className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full ${on ? 'bg-gold text-plum' : 'bg-ivory/10 text-ink-2'}`}>
+                      <span className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full ${on ? 'bg-leaf text-ink' : 'bg-ivory/10 text-ink-2'}`}>
                         <Icon d={CH[x.ch].icon} className="h-[11px] w-[11px]" />
                       </span>
                       <span className="truncate text-[11px] font-medium text-ivory">{t(x.who, lang)}</span>
@@ -383,7 +421,7 @@ function AutomateScene({ play, lang }: { play: boolean; lang: Language }) {
                         {c.source}
                       </motion.span>
                       <motion.span
-                        className="ms-auto flex items-center gap-1 rounded-full bg-gold px-2.5 py-[3px] text-[10px] font-medium text-plum"
+                        className="ms-auto flex items-center gap-1 rounded-full bg-leaf px-2.5 py-[3px] text-[10px] font-medium text-ink"
                         initial={{ scale: 1 }}
                         animate={play ? { scale: [1, 1, 0.88, 1] } : undefined}
                         transition={{ delay: 2.9, duration: 0.4, times: [0, 0.3, 0.6, 1] }}
@@ -406,12 +444,12 @@ function AutomateScene({ play, lang }: { play: boolean; lang: Language }) {
               </AnimatePresence>
             </div>
           </div>
-        </div>
+        </Cut>
       </Rise>
 
       {/* an automation that moves data between tools */}
-      <Rise play={play} delay={0.6} className="left-[6px] top-[346px] w-[468px]">
-        <p className="text-[10.5px] text-ink-3">{t({ en: 'An automation, running on its own', ar: 'أتمتة تعمل وحدها' }, lang)}</p>
+      <Rise play={play} delay={0.6} className="left-[6px] top-[352px] w-[468px]">
+        <p className="mb-3 text-[11px] font-medium text-ink">{t({ en: 'An automation, running on its own', ar: 'أتمتة تعمل وحدها' }, lang)}</p>
         <Flow play={play} lang={lang} />
       </Rise>
     </>
@@ -444,7 +482,7 @@ function Typing({ text, delay, ms }: { text: string; delay: number; ms: number }
   return (
     <>
       {text.slice(0, shown)}
-      {shown < text.length && <span className="ms-[1px] inline-block h-[11px] w-[1.5px] translate-y-[2px] animate-pulse bg-gold" />}
+      {shown < text.length && <span className="ms-[1px] inline-block h-[11px] w-[1.5px] translate-y-[2px] animate-pulse bg-leaf" />}
     </>
   );
 }
@@ -458,32 +496,40 @@ function Flow({ play, lang }: { play: boolean; lang: Language }) {
   ];
   return (
     <div className="relative mt-2 flex items-center justify-between">
-      <svg className="absolute inset-x-0 top-1/2 h-[2px] w-full -translate-y-1/2 overflow-visible" preserveAspectRatio="none" viewBox="0 0 468 2">
-        <motion.line x1="70" y1="1" x2="398" y2="1" stroke="var(--gold)" strokeOpacity="0.5" strokeWidth="1.2" strokeDasharray="3 4" initial={{ pathLength: 0 }} animate={play ? { pathLength: 1 } : undefined} transition={{ duration: 1, delay: 0.9 }} />
-      </svg>
+      {/* a run of punched tape carries the record from tool to tool */}
+      <motion.div
+        className="absolute inset-x-[-14px] top-1/2 -mt-[22px] origin-left rtl:origin-right"
+        initial={{ scaleX: 0 }}
+        animate={play ? { scaleX: 1 } : undefined}
+        transition={{ duration: 0.9, ease: EASE, delay: 0.7 }}
+      >
+        <Tape id="flow" stock="velvet" hole="#eee7df" />
+      </motion.div>
       {loop && (
         <motion.span
-          className="absolute top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-rose shadow-[0_0_0_4px_rgba(224,112,127,0.2)]"
+          className="absolute top-1/2 z-20 -mt-[15px] h-[30px] w-[24px] bg-fibre shadow-[0_4px_5px_rgba(15,5,8,0.5)]"
           initial={{ left: lang === 'ar' ? 394 : 70, opacity: 0 }}
-          animate={{ left: lang === 'ar' ? [394, 70] : [70, 394], opacity: [0, 1, 1, 0] }}
+          animate={{ left: lang === 'ar' ? [394, 70] : [50, 394], opacity: [0, 1, 1, 0], rotate: [-8, 6, -4, 8] }}
           transition={{ duration: 2.2, repeat: Infinity, repeatDelay: 0.6, ease: 'easeInOut', delay: 1.6 }}
         />
       )}
       {nodes.map((n, k) => (
         <motion.div
           key={k}
-          className="relative z-10 flex w-[136px] items-center gap-2 rounded-[8px] border border-rule bg-wine px-2 py-2"
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={play ? { opacity: 1, scale: 1 } : undefined}
-          transition={{ duration: 0.5, ease: EASE, delay: 0.8 + k * 0.15 }}
+          className="relative z-10 w-[140px]"
+          initial={{ opacity: 0, scale: 1.5, rotate: -10 }}
+          animate={play ? { opacity: 1, scale: 1, rotate: [-1.5, 1.2, -0.8][k] } : undefined}
+          transition={{ duration: 0.35, ease: 'easeIn', delay: 1 + k * 0.18 }}
         >
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose/15 text-rose">
+          <Cut stock="ivory" tear={k % 2 ? 'card-a' : 'card-c'} className="flex items-center gap-2 px-2.5 py-2.5">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-leaf text-ink">
             <Icon d={n.icon} className="h-3.5 w-3.5" />
           </span>
           <span className="min-w-0">
             <span className="block truncate text-[10.5px] text-ivory">{t(n.name, lang)}</span>
             <span className="block truncate text-[9px] text-ink-3">{t(n.sub, lang)}</span>
           </span>
+          </Cut>
         </motion.div>
       ))}
     </div>
@@ -511,7 +557,7 @@ function MotionScene({ play, lang }: { play: boolean; lang: Language }) {
       {/* the reel on a phone */}
       <Rise play={play} delay={0.15} className="left-[24px] top-[22px] w-[204px]">
         <motion.div
-          className="relative rounded-[30px] border border-ivory/35 bg-[#0f0b0c] p-[6px] shadow-[0_40px_60px_-24px_rgba(0,0,0,0.9)]"
+          className="relative rounded-[32px] border-[6px] border-fibre bg-ink p-[6px] shadow-[0_18px_22px_rgba(15,5,8,0.5)]"
           animate={play ? { rotate: lang === 'ar' ? 3 : -3 } : undefined}
           transition={{ duration: 1, ease: EASE, delay: 0.4 }}
         >
@@ -562,8 +608,8 @@ function MotionScene({ play, lang }: { play: boolean; lang: Language }) {
       </Rise>
 
       {/* the edit behind it */}
-      <Rise play={play} delay={0.55} className="left-[246px] top-[96px] w-[228px]">
-        <div className="overflow-hidden rounded-[10px] border border-ivory/25 bg-[#0f0b0c] shadow-[0_40px_60px_-24px_rgba(0,0,0,0.85)]">
+      <Rise play={play} delay={0.55} turn={1.6} className="left-[246px] top-[96px] w-[228px]">
+        <Cut tear="card-b" className="p-[7px]">
           <div className="flex h-[26px] items-center gap-2 border-b border-ivory/10 px-2.5 text-[10px]">
             <span className="text-ivory">{t({ en: 'Timeline', ar: 'الخط الزمني' }, lang)}</span>
             <span className="tnum ms-auto text-ink-3" dir="ltr">
@@ -591,7 +637,7 @@ function MotionScene({ play, lang }: { play: boolean; lang: Language }) {
             </Track>
             <Track label={{ en: 'Captions', ar: 'كابشن' }} lang={lang}>
               {WORDS.map((w, k) => (
-                <span key={k} className={`h-[60%] rounded-[2px] transition-colors duration-150 ${k === word ? 'bg-gold' : 'bg-ivory/20'}`} style={{ width: w * 0.42 }} />
+                <span key={k} className={`h-[60%] rounded-[2px] transition-colors duration-150 ${k === word ? 'bg-leaf' : 'bg-ivory/20'}`} style={{ width: w * 0.42 }} />
               ))}
             </Track>
             <Track label={{ en: 'Voice', ar: 'الصوت' }} lang={lang}>
@@ -607,7 +653,7 @@ function MotionScene({ play, lang }: { play: boolean; lang: Language }) {
               ))}
             </Track>
           </div>
-        </div>
+        </Cut>
       </Rise>
 
       {/* what makes it watchable */}
@@ -620,9 +666,9 @@ function MotionScene({ play, lang }: { play: boolean; lang: Language }) {
           ].map((x, k) => (
             <motion.p
               key={k}
-              className="flex items-center gap-2 rounded-[7px] border border-rule bg-wine/90 px-2.5 py-[7px] text-[11px] text-ivory"
-              initial={{ opacity: 0, x: lang === 'ar' ? -10 : 10 }}
-              animate={play ? { opacity: 1, x: 0 } : undefined}
+              className="on-ivory stock-ivory torn tear-chip-a flex items-center gap-2 px-3 py-[8px] text-[11px]"
+              initial={{ opacity: 0, x: lang === 'ar' ? -60 : 60, rotate: 6 }}
+              animate={play ? { opacity: 1, x: 0, rotate: [-1, 0.8, -0.6][k] } : undefined}
               transition={{ duration: 0.5, ease: EASE, delay: 1.1 + k * 0.15 }}
             >
               <Icon d={I.check} className="h-3 w-3 shrink-0 text-gold" stroke={2} />
@@ -635,7 +681,7 @@ function MotionScene({ play, lang }: { play: boolean; lang: Language }) {
       <Rise play={play} delay={1.2} className="left-[246px] top-[420px] w-[228px]">
         <div className="flex flex-wrap gap-1.5" dir="ltr">
           {['Remotion', 'FFmpeg', 'WhisperX'].map((s) => (
-            <span key={s} className="rounded-full border border-gold/35 px-2 py-[2px] text-[10px] text-gold">
+            <span key={s} className="stock-velvet torn tear-chip-b px-2.5 py-[5px] text-[10px] text-leaf">
               {s}
             </span>
           ))}
@@ -668,8 +714,8 @@ function InfraScene({ play, lang }: { play: boolean; lang: Language }) {
   return (
     <>
       {/* the support desk */}
-      <Rise play={play} delay={0.1} className="left-[6px] top-[24px] w-[282px]">
-        <div className="overflow-hidden rounded-[10px] border border-ivory/25 bg-[#0f0b0c] shadow-[0_40px_60px_-24px_rgba(0,0,0,0.85)]">
+      <Rise play={play} delay={0.1} turn={-1.6} className="left-[-4px] top-[24px] w-[282px]">
+        <Cut tear="card-a" className="p-[7px]">
           <div className="flex h-[28px] items-center gap-2 border-b border-ivory/10 px-3 text-[10.5px]">
             <span className="text-ivory">{t({ en: 'IT desk', ar: 'مكتب الدعم الفني' }, lang)}</span>
             <span className="text-ink-3">{t({ en: 'today', ar: 'اليوم' }, lang)}</span>
@@ -683,7 +729,7 @@ function InfraScene({ play, lang }: { play: boolean; lang: Language }) {
               const now = k === s;
               return (
                 <li key={k} className={`flex items-center gap-2 rounded-[6px] px-2 py-[8px] transition-colors duration-300 ${now ? 'bg-ivory/[0.05]' : ''}`}>
-                  <span className={`h-[7px] w-[7px] shrink-0 rounded-full transition-colors duration-300 ${fixed ? 'bg-gold' : 'bg-rose'}`} />
+                  <span className={`h-[7px] w-[7px] shrink-0 rounded-full transition-colors duration-300 ${fixed ? 'bg-leaf' : 'bg-rose'}`} />
                   <span className={`min-w-0 flex-1 truncate text-[11px] transition-colors duration-300 ${fixed ? 'text-ink-2' : 'text-ivory'}`}>{t(x, lang)}</span>
                   <span
                     className={`shrink-0 rounded-full px-1.5 py-[1px] text-[9px] transition-colors duration-300 ${fixed ? 'bg-gold/15 text-gold' : 'bg-rose/15 text-rose'}`}
@@ -701,12 +747,12 @@ function InfraScene({ play, lang }: { play: boolean; lang: Language }) {
             <Icon d={I.doc} className="h-3 w-3 text-gold/80" />
             {t({ en: 'Every fix is written down for the team', ar: 'كل حل يُوثّق للفريق' }, lang)}
           </p>
-        </div>
+        </Cut>
       </Rise>
 
       {/* the cloud's settings */}
-      <Rise play={play} delay={0.35} className="left-[304px] top-[24px] w-[170px]">
-        <div className="rounded-[10px] border border-rule bg-wine/95 p-3 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.8)]">
+      <Rise play={play} delay={0.35} turn={2.2} className="left-[300px] top-[40px] w-[170px]">
+        <Cut stock="ivory" tear="card-b" className="p-3">
           <p className="flex items-center gap-1.5 text-[11px] text-ivory">
             <Icon d={I.lock} className="h-3.5 w-3.5 text-gold" />
             {t({ en: 'Your own cloud', ar: 'سحابتك الخاصة' }, lang)}
@@ -723,21 +769,21 @@ function InfraScene({ play, lang }: { play: boolean; lang: Language }) {
                 <motion.span
                   className="relative h-[14px] w-[24px] rounded-full"
                   dir="ltr"
-                  initial={{ backgroundColor: 'rgba(238,231,223,0.15)' }}
-                  animate={play ? { backgroundColor: '#cfa766' } : undefined}
+                  initial={{ backgroundColor: 'rgba(52,29,35,0.25)' }}
+                  animate={play ? { backgroundColor: '#cfa769' } : undefined}
                   transition={{ duration: 0.35, delay: 1.2 + k * 0.25 }}
                 >
                   <motion.span
                     className="absolute top-[2px] h-[10px] w-[10px] rounded-full"
                     initial={{ left: 2, backgroundColor: '#eee7df' }}
-                    animate={play ? { left: 12, backgroundColor: '#151012' } : undefined}
+                    animate={play ? { left: 12, backgroundColor: '#341d23' } : undefined}
                     transition={{ duration: 0.35, ease: EASE, delay: 1.2 + k * 0.25 }}
                   />
                 </motion.span>
               </div>
             ))}
           </div>
-        </div>
+        </Cut>
       </Rise>
 
       <Network play={play} lang={lang} />
@@ -770,12 +816,12 @@ function Network({ play, lang }: { play: boolean; lang: Language }) {
             key={k}
             d={d}
             fill="none"
-            stroke="var(--gold)"
-            strokeOpacity="0.45"
-            strokeWidth="1.2"
-            initial={{ pathLength: 0 }}
-            animate={play ? { pathLength: 1 } : undefined}
-            transition={{ duration: 0.9, ease: EASE, delay: 0.9 + k * 0.15 }}
+            stroke="#341d23"
+            strokeWidth="2"
+            strokeDasharray="5 5"
+            initial={{ opacity: 0 }}
+            animate={play ? { opacity: 0.8 } : undefined}
+            transition={{ duration: 0.4, delay: 0.9 + k * 0.15 }}
           />
         ))}
       </svg>
@@ -783,7 +829,7 @@ function Network({ play, lang }: { play: boolean; lang: Language }) {
         paths.map((d, k) => (
           <motion.span
             key={`f-${k}`}
-            className="absolute left-0 top-0 flex h-[13px] w-[11px] items-center justify-center rounded-[2px] bg-gold text-plum shadow-[0_0_0_3px_rgba(207,167,102,0.18)]"
+            className="absolute left-0 top-0 flex h-[20px] w-[16px] items-center justify-center bg-fibre shadow-[0_3px_4px_rgba(15,5,8,0.5)]"
             style={{ offsetPath: `path("${d}")`, offsetRotate: '0deg' }}
             initial={{ offsetDistance: '0%', opacity: 0 }}
             animate={{ offsetDistance: '100%', opacity: [0, 1, 1, 0] }}
@@ -799,14 +845,14 @@ function Network({ play, lang }: { play: boolean; lang: Language }) {
 
       {/* a small server, the kind already sitting in an office */}
       <Rise play={play} delay={0.5} style={{ left: SERVER.x, top: SERVER.y, width: SERVER.w }}>
-        <div className="rounded-[10px] border border-ivory/30 bg-gradient-to-b from-[#2a2124] to-[#140f11] p-2.5 shadow-[0_30px_40px_-20px_rgba(0,0,0,0.9)]" style={{ height: SERVER.h }}>
+        <Cut tear="card-c" className="p-3" style={{ height: SERVER.h }}>
           <div className="flex items-center justify-between" dir="ltr">
             <span className="text-[10.5px] font-medium text-ivory">Nextcloud</span>
             <span className="flex gap-1">
               {[0, 1, 2].map((k) => (
                 <motion.span
                   key={k}
-                  className={`h-[5px] w-[5px] rounded-full ${k === 2 ? 'bg-rose' : 'bg-gold'}`}
+                  className={`h-[5px] w-[5px] rounded-full ${k === 2 ? 'bg-rose' : 'bg-leaf'}`}
                   animate={play ? { opacity: [1, 0.2, 1] } : undefined}
                   transition={{ duration: 0.9 + k * 0.35, repeat: Infinity }}
                 />
@@ -822,7 +868,7 @@ function Network({ play, lang }: { play: boolean; lang: Language }) {
               </div>
             ))}
           </div>
-        </div>
+        </Cut>
       </Rise>
     </>
   );
@@ -831,15 +877,15 @@ function Network({ play, lang }: { play: boolean; lang: Language }) {
 function Laptop() {
   return (
     <div className="w-[76px]">
-      <div className="h-[44px] rounded-t-[5px] border border-ivory/30 bg-[#0f0b0c] p-[4px]">
-        <div className="h-full rounded-[2px] bg-gradient-to-br from-wine to-[#1c1416]">
+      <div className="h-[44px] rounded-t-[6px] border-[3px] border-fibre bg-ink p-[3px] shadow-[0_6px_8px_rgba(15,5,8,0.4)]">
+        <div className="h-full rounded-[2px] stock-velvet">
           <div className="flex gap-[3px] p-[4px]">
             <span className="h-[5px] w-[5px] rounded-[1px] bg-gold/70" />
-            <span className="h-[5px] flex-1 rounded-[1px] bg-ivory/15" />
+            <span className="h-[5px] flex-1 rounded-[1px] bg-fibre/40" />
           </div>
         </div>
       </div>
-      <div className="-mx-[6px] h-[5px] rounded-b-[4px] border border-t-0 border-ivory/30 bg-[#241c1f]" />
+      <div className="-mx-[6px] h-[7px] rounded-b-[4px] bg-fibre shadow-[0_5px_6px_rgba(15,5,8,0.35)]" />
     </div>
   );
 }
